@@ -9,10 +9,15 @@ import time
 import uuid
 from collections import deque
 
-from ..actions.ledger import OwnerBinding
+from concurrent.futures import TimeoutError as FutureTimeout
+
+from ..actions.dispatcher import DispatcherBusy
+from ..actions.ledger import LedgerBusy, LedgerClosed, LedgerFault, OwnerBinding
 from ..actions.models import ActionCommand, ActionStatus, ContractError, TERMINAL_STATUSES, validate_params
 from .backends import MockBackend
+from .primitive_pipeline import PrimitivePipeline
 from .goal_manager import GoalManager
+from .instruction_input import InstructionInputError
 from .models import BackendDecision, DecisionSnapshot, VersionSet, validate_backend_selection
 from .observations import ObservationStore
 
@@ -25,6 +30,10 @@ class ShutdownErrors(RuntimeError):
         super().__init__(message + f" ({len(self.exceptions)} errors)")
 
 
+class _ApplicationIOError(RuntimeError):
+    """Application refresh failed, independently of backend choice validation."""
+
+
 class DecisionService:
     def __init__(self, action_service, *, backend=None, topic_bus=None,
                  environment=None, max_hz: float = 5, backend_timeout: float = 2,
@@ -35,6 +44,7 @@ class DecisionService:
         self.actions = action_service
         self.catalog = action_service.catalog
         self.backend = backend or MockBackend()
+        self._jetmax_step = None
         self._backend_name = type(self.backend).__name__
         self._backend_switch = None
         self._backend_cleanup_error = ""
@@ -50,7 +60,7 @@ class DecisionService:
         self._closed = False
         self.mode = "disabled"
         self.config_revision = 0
-        self.goals = GoalManager(self.catalog, revoke=self.actions.revoke, clock_ns=clock_ns)
+        self.goals = GoalManager(self.catalog, revoke=self._revoke_goal, clock_ns=clock_ns)
         if self.actions.dispatcher.blocked:
             self.goals.block("startup_recovery_requires_explicit_review")
         self.observations = ObservationStore(topic_bus, clock_ns=clock_ns, on_update=self.notify)
@@ -66,6 +76,19 @@ class DecisionService:
         self._review_future = None
         self._backend_input = None
         self._backend_result = None
+        # Upper-step input rounds share the single backend thread with decide().
+        # They never touch Goal state, the dispatcher or ActionService.
+        self._instruction_input = None
+        self._instruction_running = None
+        self._instruction_result = None
+        self._instruction_rounds = 0
+        self._last_instruction = None
+        self._structured_primitives = None
+        self._text_primitives = None
+        self._primitive_owner = None
+        self._primitive_reason = "primitive_provider_unavailable"
+        self._primitive_request = None
+        self._primitive_running = None
         self._live_snapshot = None
         self._timed_out = False
         self._next_request_ns = 0
@@ -83,10 +106,18 @@ class DecisionService:
         self._batches = deque(maxlen=64)
         self._last_poll_ns = 0
         self._last_stop_epoch = -1
+        self.completion_hook = None
+        self._decision_rejection = None
         self._control = threading.Thread(target=self._run, name="decision-control", daemon=True)
         self._backend_worker = threading.Thread(target=self._backend_loop, name="decision-backend", daemon=True)
         self._backend_worker.start()
         self._control.start()
+
+    def _revoke_goal(self) -> None:
+        if getattr(self, "completion_hook", None) is not None and self.actions.control_mode == "decision":
+            self.actions.revoke_decision()
+        else:
+            self.actions.revoke()  # independent B04/SDK retains generic safety behavior
 
     def notify(self) -> None:
         with self._condition:
@@ -113,12 +144,48 @@ class DecisionService:
                             break
             self._condition.notify_all()
 
+    def start_jetmax_step(self, step, raw):
+        """Admit one already-bound step on the regular decision worker."""
+        with self._condition:
+            goal, _, phase = self.goals.current()
+            if (goal is not None or self.goals.pending_replace is not None or phase == "blocked"
+                    or self.mode != "execute" or self.actions.control_mode != "decision"
+                    or self.primitives is not None and self.primitives.active):
+                raise ValueError("decision_busy_or_disabled")
+            self._check_backend_switch()
+            step.validate_binding(step.binding)
+            receipt = self.goals.submit(dict(raw, expected_revision=self.goals.revision))
+            self._jetmax_step = step
+            self._queue_stop()
+            self._dirty = True
+            self._condition.notify_all()
+            return receipt
+
+    def _pipeline_for(self, goal):
+        if self._jetmax_step is not None and self._jetmax_step.owns(goal):
+            return self._jetmax_step
+        return self.primitives
+
     def submit_goal(self, raw) -> dict:
+        return self._submit_goal(raw)
+
+    def _submit_goal(self, raw, *, pipeline=None) -> dict:
         with self._condition:
             if self._closed:
                 raise RuntimeError("decision service closed")
             self._check_backend_switch()
+            goal_id = raw.get('goal_id') if isinstance(raw, dict) else raw.goal_id
+            if pipeline is None:
+                if getattr(self.backend, "primitive_only", False):
+                    raise ValueError("bound_primitive_required")
+                if self.primitives is not None and goal_id in self.primitives.owned_goals:
+                    raise ValueError("primitive_goal_id_reserved")
+            elif (pipeline is not self.primitives or pipeline.phase != "submitting"
+                    or pipeline.goal_id != goal_id):
+                raise RuntimeError("primitive_dispatch_changed")
             result = self.goals.submit(raw)
+            if self.primitives is not None and pipeline is None:
+                self.primitives.cancel("superseded_by_goal")
             if self.goals.status()["phase"] in {"pending_cancel", "blocked"}:
                 self._queue_stop()
             self._dirty = True
@@ -129,9 +196,13 @@ class DecisionService:
         with self._condition:
             if self._closed:
                 raise RuntimeError("decision service closed")
+            epoch = self.goals.gate_epoch
             result = self.goals.cancel(raw)
-            self._queue_stop()
-            self._condition.notify_all()
+            if self.primitives is not None:
+                self.primitives.cancel('goal_canceled')
+            if self.goals.gate_epoch != epoch:
+                self._queue_stop()
+                self._condition.notify_all()
             return result
 
     def renew_goal(self, raw) -> dict:
@@ -213,6 +284,8 @@ class DecisionService:
         with self._condition:
             if self._closed:
                 raise RuntimeError("decision service closed")
+            if self.primitives is not None:
+                self.primitives.cancel(reason)
             self.goals.stop(reason)  # closes Dispatcher gate immediately
             self._queue_stop(new_request=True)
             return copy.deepcopy(self._stop_operation)
@@ -284,7 +357,10 @@ class DecisionService:
     def backend_requests_idle(self) -> bool:
         with self._lock:
             return (self._live_snapshot is None and self._backend_input is None and
-                    self._backend_result is None and not self._backend_applying)
+                    self._backend_result is None and not self._backend_applying and
+                    self._primitive_running is None and self._primitive_request is None and
+                    (self._instruction_running is None or self._instruction_running[4] is None) and
+                    (self._instruction_input is None or self._instruction_input[4] is None))
 
     def _backend_idle(self) -> tuple[int, int, int]:
         """Under the state lock; called again at the atomic replacement boundary."""
@@ -298,8 +374,7 @@ class DecisionService:
         if (self._stop_pending or self._review_future is not None or
                 self._stop_operation is not None and self._stop_operation["state"] != "proven"):
             raise RuntimeError("backend_switch_stop_in_progress")
-        if (self._live_snapshot is not None or self._backend_input is not None or
-                self._backend_result is not None or self._backend_applying):
+        if not self.backend_requests_idle():
             raise RuntimeError("backend_switch_request_in_progress")
         with self.actions.dispatcher._lock:
             dispatcher = self.actions.dispatcher
@@ -421,6 +496,21 @@ class DecisionService:
                           environment_generation, gate_epoch,
                           {e["owner"]: e["generation"] for e in catalog.entries})
 
+    def _observe_progress_rows(self) -> None:
+        # Admission, stop and pre-dispatch checks still use ordered reads.
+        view = self.actions.ledger.committed_progress()
+        if view is None:
+            self._poll_rows()
+        else:
+            self._update_rows(*view)
+
+    def _update_rows(self, rows, proven) -> None:
+        with self._lock:
+            if rows != self._rows:
+                self._dirty = True
+            self._rows = rows
+            self._proven_uncertain = proven
+
     def _poll_rows(self) -> None:
         # Ledger reads are bounded, on this worker only; status serves a cache.
         # One total observation budget, independent of the B02 stop budget.
@@ -448,11 +538,7 @@ class DecisionService:
                             row.command_id, OwnerBinding(row.owner, row.generation)))
                         if proof is not None and proof.stopped is True and not row.held_resources:
                             proven.add(row.command_id)
-                with self._lock:
-                    if tuple(rows) != self._rows:
-                        self._dirty = True
-                    self._rows = tuple(rows)
-                    self._proven_uncertain = proven
+                self._update_rows(tuple(rows), proven)
                 return
             cursor = page[-1].command_id
         raise RuntimeError("ledger_scan_capacity: B02 needs terminal retention/tombstones")
@@ -549,8 +635,9 @@ class DecisionService:
 
     def _validate_response(self, snapshot, decision):
         current = self._versions(self.catalog.snapshot())
+        current_values = current.to_dict()
         for key, value in snapshot.versions.to_dict().items():
-            if current.to_dict()[key] != value:
+            if current_values[key] != value:
                 raise RuntimeError(f"{key}_changed")
         goal, _, phase = self.goals.current()
         if goal is None or phase != "active" or self._clock() >= goal.expires_ns:
@@ -571,16 +658,69 @@ class DecisionService:
             if live["health"]["status"] != "ok":
                 raise RuntimeError(live["health"]["reason_code"])
         self.observations.request_observations(snapshot.observations)
+        if decision is None:
+            # A bound primitive already names its single allowed action and exact parameters.
+            # Keep the same admission, observation, revision and dispatcher checks as model selections.
+            pipeline = self._pipeline_for(goal)
+            if (pipeline is None or not pipeline.owns(goal) or pipeline.phase != "running"
+                    or pipeline.goal_id != snapshot.goal["goal_id"] or self._current_rows(goal)):
+                raise RuntimeError("primitive_dispatch_changed")
+            if pipeline.text_input:
+                pipeline.provider.validate_binding(pipeline.binding)
+            candidates = [option for owner in snapshot.owners for option in owner["candidates"]
+                          if option["kind"] == "start" and option["eligible"]
+                          and option["action_id"] == pipeline.binding["action_id"]]
+            if (len(snapshot.owners) != 1 or len(candidates) != 1
+                    or snapshot.owners[0]["owner"] != pipeline.bound_owner):
+                raise RuntimeError("bound_action_unavailable")
+            return candidates
         return validate_backend_selection(snapshot, decision, current)
 
+    def _reject_decision(self, snapshot, decision, reason) -> None:
+        """Preserve the choice, revoke this Goal, then use the proven terminal path."""
+        with self.goals._lock, self.actions.dispatcher._lock:
+            # Fence the original snapshot at revocation, not only at reply parsing.
+            self._validate_response(snapshot, decision)
+            terminal = self.goals.reject_decision(snapshot.versions.goal_revision, reason,
+                goal_id=snapshot.goal["goal_id"])
+            if terminal is None:
+                raise RuntimeError("goal_authorization_expired")
+        diagnostic = {"snapshot_id": snapshot.snapshot_id, "backend": decision.backend,
+            "model": decision.model, "choices": copy.deepcopy(decision.choices),
+            "choice_count": len(decision.choices), "truncated": False}
+        # Journal facts have an 8 KiB budget. Keep original scores, never normalize
+        # or substitute options; the local decision record retains the full reply.
+        while len(json.dumps(diagnostic, ensure_ascii=False).encode("utf-8")) > 3500:
+            diagnostic["truncated"] = True
+            choice = diagnostic["choices"][-1]
+            probabilities = choice.get("probabilities", {})
+            if probabilities:
+                choice.setdefault("probability_count", len(probabilities))
+                probabilities.pop(next(reversed(probabilities)))
+            else:
+                diagnostic["choices"].pop()
+        self._decision_rejection = (terminal, diagnostic)
+        self._queue_stop()
+        self._record(snapshot, "decision_rejected", reason, decision=decision.to_dict())
+
     def _apply(self, snapshot, decision) -> None:
-        if self.environment is not None:
-            self._environment_snapshot = self.environment.snapshot()
-        self._poll_rows()
+        try:
+            if self.environment is not None:
+                self._environment_snapshot = self.environment.snapshot()
+            self._poll_rows()
+        except Exception as exc:
+            raise _ApplicationIOError(str(exc)) from exc
         with self._lock:
             selected = self._validate_response(snapshot, decision)
             catalog = self.catalog.snapshot()
             entries = {e["owner"]: e for e in catalog.entries}
+            threshold = getattr(self.backend, "min_confidence", None)
+            if (decision is not None and self.mode == "execute" and threshold is not None and any(
+                    choice.get("confidence", 0) < threshold for choice in decision.choices)):
+                if getattr(self.backend, "execution_allowed", False) is not True:
+                    raise RuntimeError("backend_execute_not_allowed")
+                self._reject_decision(snapshot, decision, "low_confidence")
+                return
             occupied = {r for row in self._rows for r in row.held_resources}
             starts, cancels, observed, replans = [], [], {}, []
             owner_by_option = {c["option_id"]: o["owner"] for o in snapshot.owners for c in o["candidates"]}
@@ -609,9 +749,7 @@ class DecisionService:
             if self.mode != "execute" or getattr(self.backend, "execution_allowed", False) is not True:
                 raise RuntimeError("backend_execute_not_allowed")
             if replans:
-                self.goals.awaiting_llm(snapshot.versions.goal_revision, "backend_requested_replan")
-                self._queue_stop()
-                self._record(snapshot, "awaiting_llm", "backend_requested_replan")
+                self._reject_decision(snapshot, decision, "backend_requested_replan")
                 return
             if cancels:
                 for cid, binding in cancels:
@@ -651,6 +789,8 @@ class DecisionService:
                             "action_id": action["action_id"], "operation": "start",
                             "params": snapshot.goal["parameters"][action["action_id"]],
                             "lease_ms": min(int(ttl), action.get("max_duration_ms", 1000))})
+                        if decision is None:
+                            self._pipeline_for(goal).steps[-1]["action_submit_ns"] = self._clock()
                         future = self.actions.start(command)
                         admitted.append((command.command_id, entry["owner"], entry["generation"], future))
                 except Exception:
@@ -674,6 +814,11 @@ class DecisionService:
             self._record(snapshot, "partial_execution", "partial_dispatch_failure", commands=batch["commands"])
             raise
         self._record(snapshot, "admitted", commands=batch["commands"])
+        if decision is None:
+            try:
+                self._observe_progress_rows()
+            except Exception as exc:
+                raise _ApplicationIOError(str(exc)) from exc
 
     def _settle_observed_stop(self) -> None:
         # Controller/lifecycle may have completed this stop on the synchronous
@@ -708,7 +853,19 @@ class DecisionService:
                         for cid in batch["commands"]):
                     batch["rolled_back"] = True
                     if self.goals.phase == "active":
-                        self.request_stop("partial_owner_rejection")
+                        goal = self.goals.active
+                        failed = (self.completion_hook is not None and goal is not None
+                            and self.goals.pending_replace is None and any(
+                                row.status == ActionStatus.FAILED and row.command_id in self._proven_uncertain
+                                and not row.held_resources and row.event_seq > 0
+                                and row.details.get("stop_evidence", {}).get("stopped") is True
+                                for row, _ in self._current_rows(goal)))
+                        if failed:
+                            self.goals.stop("partial_owner_rejection", terminal_status="failed")
+                            self._queue_stop()
+                            self._condition.notify_all()
+                        else:
+                            self.request_stop("partial_owner_rejection")
                     # A stop already in progress owns the cancellation. Do not
                     # erase its pending replacement or revoke its epoch again.
                     self._record(None, "partial_execution", "partial_owner_rejection", commands=batch["commands"])
@@ -729,12 +886,43 @@ class DecisionService:
     def _backend_loop(self) -> None:
         while True:
             with self._condition:
-                self._condition.wait_for(lambda: self._closed or self._backend_input is not None)
+                self._condition.wait_for(lambda: self._closed or self._backend_input is not None
+                                         or self._instruction_input is not None or self._primitive_request is not None)
                 if self._closed:
+                    self._settle_instruction_locked("unknown", "closed")
                     return
                 snapshot = self._backend_input
-                self._backend_input = None
+                instruction = None
+                primitive = None
+                if snapshot is None:
+                    instruction = self._instruction_input
+                    self._instruction_input = None
+                    # Mark the slot busy in the same lock acquisition so a
+                    # second submit cannot slip in between pickup and start.
+                    self._instruction_running = instruction
+                    if instruction is None:
+                        primitive = self._primitive_request
+                        self._primitive_request = None
+                        self._primitive_running = primitive
+                        pipeline = self.primitives
+                else:
+                    self._backend_input = None
                 backend = self.backend
+            if primitive is not None:
+                try:
+                    if pipeline is not None:
+                        pipeline.bind_round(*primitive)
+                except Exception:
+                    pass  # The pipeline exposes the binding failure; never replay.
+                finally:
+                    with self._condition:
+                        self._primitive_running = None
+                        self._condition.notify_all()
+                continue
+            if instruction is not None:
+                # Serialized with decide(): one non-thread-safe client, one thread.
+                self._run_instruction_round(backend, instruction)
+                continue
             self._trace("prepared", snapshot, snapshot=snapshot.to_dict(),
                         backend=self._backend_name, backend_type=type(backend).__name__,
                         service_generation=getattr(backend, "generation", None))
@@ -775,6 +963,312 @@ class DecisionService:
                     return
                 self._backend_result = (result, error)
                 self._condition.notify_all()
+
+    # -- upper-step input -------------------------------------------------
+
+    def instruction_ready(self) -> tuple[bool, str]:
+        """Explicit capability probe; never falls back to another backend."""
+
+        if self._closed:
+            return False, "closed"
+        backend = self.backend
+        if getattr(backend, "structured_only", False):
+            if self.primitives is None:
+                return False, self._primitive_reason
+        elif getattr(backend, "text_action_only", False):
+            if self.mode not in {"shadow", "execute"}:
+                return False, "decision_disabled"
+            if not self.text_action_status()[0]:
+                return self.text_action_status()
+        elif not callable(getattr(backend, "consume_instruction", None)):
+            return False, "backend_unsupported"
+        supports = getattr(backend, "supports_instruction_input", None)
+        if callable(supports):
+            try:
+                if not supports():
+                    return False, "backend_unsupported"
+            except Exception:
+                return False, "backend_unsupported"
+        return True, ""
+
+    def _instruction_busy_locked(self) -> str:
+        if self.primitives is not None and self.primitives.active:
+            return "primitive_batch_active"
+        if self._instruction_input is not None or self._instruction_running is not None:
+            return "instruction_pending"
+        if self._backend_input is not None or self._backend_result is not None:
+            return "backend_busy"
+        if self.goals.active is not None or self.goals.pending_replace is not None:
+            # An existing goal keeps its authority; a new batch never preempts it.
+            return "active_goal"
+        return ""
+
+    def primitive_input_status(self) -> tuple[bool, str]:
+        with self._lock:
+            return self._structured_primitives is not None, self._primitive_reason
+
+    @property
+    def primitives(self):
+        return self._text_primitives if getattr(self.backend, "text_action_only", False) else self._structured_primitives
+
+    def configure_text_actions(self, provider):
+        with self._condition:
+            if self._text_primitives is not None:
+                raise RuntimeError("text_actions_already_configured")
+            self._text_primitives = PrimitivePipeline(self, provider, None, text_input=True)
+
+    def text_action_status(self):
+        pipeline = self._text_primitives
+        ready = pipeline is not None and pipeline.provider.catalog_ready
+        return ready, "" if ready else "no_available_actions"
+
+    def set_primitive_owner(self, owner, registry, *, owner_id=None, reason="primitive_provider_unavailable"):
+        with self._condition:
+            if owner is not None and owner is self._primitive_owner:
+                return
+            previous = self._structured_primitives
+            if previous is not None:
+                if (previous.owns(self.goals.active) or previous.owns(self.goals.pending_replace)):
+                    self.request_stop("primitive_owner_changed")
+                else:
+                    previous.cancel("primitive_owner_changed")
+            self._primitive_owner = None
+            self._structured_primitives = None
+            self._primitive_reason = reason
+            if owner is not None:
+                try:
+                    provider = owner.create_primitive_provider(self.observations, registry)
+                    if (not owner_id or not callable(getattr(provider, "bind_structured", None))
+                            or not callable(getattr(provider, "execution_params", None))):
+                        raise ValueError("invalid_structured_provider")
+                    self._structured_primitives = PrimitivePipeline(self, provider, owner_id)
+                except Exception:
+                    self._primitive_reason = "invalid_structured_provider"
+                else:
+                    self._primitive_owner = owner
+                    self._primitive_reason = ""
+            self._condition.notify_all()
+
+    def submit_instruction(self, batch, *, timeout_sec: float = 2.0, on_settled=None) -> dict:
+        """Queue one immutable batch and wait at most ``timeout_sec`` for it.
+
+        Returns ``{"phase": "injected"|"received"|"unknown"|"rejected"}``.  A
+        ``received`` answer means the batch is still queued; ``on_settled`` is
+        then called by the backend thread when the real outcome is known.
+        """
+
+        with self._condition:
+            if self._closed:
+                raise InstructionInputError("backend_unsupported", "closed")
+            ready, reason = self.instruction_ready()
+            if not ready:
+                raise InstructionInputError("backend_unsupported", reason)
+            busy = self._instruction_busy_locked()
+            if busy:
+                raise InstructionInputError("input_busy", busy)
+            structured = [segment.structured_action_json is not None for segment in batch.segments]
+            pipeline = None
+            if getattr(self.backend, "structured_only", False):
+                if not all(structured):
+                    raise InstructionInputError("invalid_batch", "structured_action_required")
+                pipeline = self.primitives
+            elif any(structured):
+                raise InstructionInputError("backend_unsupported", "structured_backend_required")
+            elif getattr(self.backend, "text_action_only", False):
+                pipeline = self.primitives
+            if pipeline is not None:
+                pipeline.begin(batch)
+            self._instruction_input = (batch, self.config_revision, self._backend_name, on_settled, pipeline)
+            self._instruction_result = None
+            self._condition.notify_all()
+            deadline = time.monotonic() + max(0.0, float(timeout_sec))
+            while self._instruction_result is None and not self._closed:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    break
+                self._condition.wait(remaining)
+            result = self._instruction_result
+            if result is None:
+                if self._closed:
+                    return {"phase": "unknown", "detail": "closed"}
+                return {"phase": "received", "detail": "queued"}
+            self._instruction_result = None
+            phase, detail = result
+            return {"phase": phase, "detail": detail}
+
+    def _settle_instruction_locked(self, phase: str, detail: str) -> None:
+        """Resolve a waiter that is still blocked during close()."""
+
+        pending = self._instruction_input
+        self._instruction_input = None
+        if pending is not None:
+            callback = pending[3] if len(pending) > 3 else None
+            if callable(callback):
+                try:
+                    callback(phase, detail)
+                except Exception:
+                    pass
+        if self._instruction_result is None:
+            self._instruction_result = (phase, detail)
+            self._condition.notify_all()
+
+    def _run_instruction_round(self, backend, instruction) -> None:
+        batch, epoch, backend_name, on_settled, pipeline = instruction
+        phase, detail = "unknown", ""
+        if epoch != self.config_revision or backend_name != self._backend_name:
+            # A configuration switch invalidated this generation; the new
+            # session must not consume a batch prepared for the old one.
+            phase, detail = "rejected", "session_mismatch"
+        else:
+            consume = getattr(backend, "consume_instruction", None)
+            if pipeline is None and not callable(consume):
+                phase, detail = "rejected", "backend_unsupported"
+            else:
+                try:
+                    if pipeline is not None:
+                        bound = pipeline.bind_round(batch.batch_id, 0)
+                        phase = 'injected' if bound is not None else 'rejected'
+                        detail = bound.get('model', '') if bound is not None else 'binding_canceled'
+                    else:
+                        outcome = consume(batch) or {}
+                        phase = "injected" if outcome.get("accepted") is True else "rejected"
+                        detail = str(outcome.get("detail") or outcome.get("model") or "")
+                except Exception as exc:  # noqa: BLE001
+                    code = getattr(exc, "code", None)
+                    if isinstance(code, str) and code:
+                        phase, detail = "rejected", code
+                    elif isinstance(exc, ValueError) and pipeline is not None:
+                        phase, detail = "rejected", "invalid_action"
+                    else:
+                        phase, detail = "unknown", type(exc).__name__
+        with self._lock:
+            self._instruction_rounds += 1
+            self._last_instruction = {
+                "batch_id": getattr(batch, "batch_id", ""),
+                "phase": phase,
+                "detail": detail,
+                "backend": backend_name,
+                "at": time.time(),
+            }
+        if callable(on_settled):
+            try:
+                on_settled(phase, detail)
+            except Exception:
+                pass
+        with self._condition:
+            self._instruction_running = None
+            self._instruction_result = (phase, detail)
+            self._condition.notify_all()
+
+    def _completion_for(self, goal):
+        pipeline = self._pipeline_for(goal)
+        if pipeline is not None and pipeline.owns(goal):
+            return pipeline.complete
+        return self.completion_hook
+
+    def _finish_proven_completion(self, goal, epoch) -> None:
+        """Post-stop hook; all refresh/journal I/O is outside safety locks."""
+        hook = self._completion_for(goal)
+        if hook is None or goal is None:
+            return
+        self._poll_rows()
+        with self._condition, self.goals._lock, self.actions.dispatcher._lock:
+            if (self.goals.active != goal or self.goals.revision != goal.revision
+                    or self.goals.gate_epoch != epoch or self.goals.pending_replace is not None
+                    or self.goals.phase != "awaiting_llm"
+                    or self.goals.reason != "completion_evidence_committed"
+                    or self._clock() >= goal.expires_ns
+                    or self.actions.dispatcher._gate
+                    or self.actions._stop_proof_epoch < self.actions.dispatcher._epoch):
+                return
+            current = self._current_rows(goal)
+            required = set(goal.payload()["completion"].get("required_success_actions", []))
+            succeeded = {cmd["action_id"] for row, cmd in current
+                         if row.status == ActionStatus.SUCCEEDED and row.event_seq > 0}
+            if (not required or not required <= succeeded
+                    or any(row.status not in TERMINAL_STATUSES or row.held_resources for row, _ in current)):
+                return
+            summary = {"status": "succeeded", "reason_code": "completion_evidence_committed",
+                "details": {"completion_evidence": {"verified": True,
+                    "goal_id": goal.payload()["goal_id"], "goal_revision": goal.revision,
+                    "required_actions": sorted(required), "succeeded_actions": sorted(succeeded),
+                    "stop_proof_epoch": self.actions._stop_proof_epoch,
+                    "commands": [{"command_id": row.command_id, "action_id": cmd["action_id"],
+                                  "event_seq": row.event_seq, "status": row.status}
+                                 for row, cmd in current]}}}
+        hook(goal, epoch, summary)
+
+    def _finish_proven_terminal(self, terminal) -> None:
+        """Proven revoked goal only, after full stop; no persistence under locks."""
+        goal, epoch, status, reason, _ = terminal
+        self._poll_rows()
+        with self._condition:
+            rows = tuple(self._current_rows(goal))
+            unresolved = any(row.held_resources or (row.status not in {
+                ActionStatus.SUCCEEDED, ActionStatus.REJECTED, ActionStatus.CANCELED}
+                and not (row.status in {ActionStatus.FAILED, ActionStatus.UNKNOWN, ActionStatus.TIMED_OUT}
+                         and row.command_id in self._proven_uncertain)) for row in self._rows)
+            failed_commands = {row.command_id for row, _ in rows
+                if row.status == ActionStatus.FAILED and row.command_id in self._proven_uncertain
+                and not row.held_resources and row.event_seq > 0
+                and row.details.get("stop_evidence", {}).get("stopped") is True}
+        if unresolved:
+            with self._condition, self.goals._lock:
+                if self.goals._terminal_stop == terminal and self.goals.gate_epoch == epoch:
+                    self.goals.block("terminal_stop_requires_explicit_review")
+            return
+        rejection = (copy.deepcopy(self._decision_rejection[1])
+            if self._decision_rejection is not None and self._decision_rejection[0] == terminal
+            and status == "failed" and reason in {"low_confidence", "backend_requested_replan"} else None)
+        if status == "failed" and not failed_commands and rejection is None:
+            return
+        commands = []
+        deadline = time.monotonic() + self._io_timeout
+        for row, command in rows:
+            if row.held_resources or (row.status not in {
+                    ActionStatus.SUCCEEDED, ActionStatus.REJECTED, ActionStatus.CANCELED}
+                    and not (status == "failed" and row.command_id in failed_commands)):
+                with self._condition, self.goals._lock:
+                    if self.goals._terminal_stop == terminal and self.goals.gate_epoch == epoch:
+                        self.goals.block("terminal_stop_requires_explicit_review")
+                return
+            item = {"command_id": row.command_id, "ex_session": command["ex_session"],
+                "goal_id": command["goal_id"],
+                "goal_revision": command["goal_revision"], "status": row.status, "event_seq": row.event_seq}
+            if row.status in {ActionStatus.CANCELED, ActionStatus.FAILED}:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0:
+                    raise TimeoutError("terminal stop evidence deadline")
+                proof = self.actions.ledger.stop_proof(
+                    row.command_id, OwnerBinding(row.owner, row.generation)).result(remaining)
+                if proof is None or proof.stopped is not True:
+                    return
+                item["stop_evidence"] = proof.to_dict()
+            commands.append(item)
+        failure_evidence = ([item for item in commands if item["command_id"] in failed_commands]
+                            if status == "failed" else [])
+        with self._condition, self.goals._lock, self.actions.dispatcher._lock:
+            if (self._closed or self.completion_hook is None or self.goals._terminal_stop != terminal
+                    or self.goals.gate_epoch != epoch or self.goals.revision != goal.revision
+                    or self.goals.pending_replace is not None or self.goals.phase != "stopping"
+                    or self.actions.dispatcher._gate or self.actions.dispatcher.blocked
+                    or self.actions._stop_proof_epoch < self.actions.dispatcher._epoch):
+                return
+            hook = self._completion_for(goal)
+            proof_epoch = self.actions._stop_proof_epoch
+            summary = {"status": status, "reason_code": reason,
+                "details": {"stop_evidence": {"stopped": True, "source": "ex-framework",
+                    "reference": self.goals.ex_session + ":" + str(proof_epoch)},
+                    "terminal_evidence": {"verified": True, "goal_id": goal.payload()["goal_id"],
+                        "goal_revision": goal.revision, "stop_proof_epoch": proof_epoch,
+                        "dispatcher_epoch": self.actions.dispatcher._epoch, "commands": commands}}}
+            if rejection is not None:
+                summary["details"]["decision_rejection"] = rejection
+            if status == "failed" and failed_commands:
+                summary["details"]["failure_evidence"] = {"verified": True,
+                    "goal_id": goal.payload()["goal_id"], "goal_revision": goal.revision,
+                    "commands": failure_evidence}
+        hook(goal, epoch, summary)
 
     def _process_control(self) -> None:
         """Bounded safety work independent of observation/backend reads."""
@@ -836,15 +1330,20 @@ class DecisionService:
             return
         if not stopping:
             return
+        controlled = self.completion_hook is not None and self.actions.control_mode == "decision"
         try:
             if attempt == 1:
-                proven = (self.actions.stop_actions(reason, after_epoch=stop_dispatcher_epoch)
+                proven = (self.actions.stop_actions(reason, decision_controlled=True) if controlled else
+                          self.actions.stop_actions(reason, after_epoch=stop_dispatcher_epoch)
                           if passive_stop else self.actions.stop_actions(reason))
             else:
                 if retry_request:
                     # A failed request scan may never have reached cancel. Retry
                     # only that request, never on every subsequent poll failure.
-                    self.actions.request_stops(reason)
+                    if controlled:
+                        self.actions.request_stops(reason, decision_controlled=True)
+                    else:
+                        self.actions.request_stops(reason)
                 proven = self.actions.await_stop_proof(reason)
             retry_request = not proven and "unavailable" in (self.actions._last_error or "")
             error = "" if proven else self.actions._last_error or "stop_not_proven"
@@ -856,10 +1355,19 @@ class DecisionService:
             if self._closed or not self._stop_is_current(operation_id, epoch):
                 return  # a new explicit intent keeps its own pending flag
             self._stop_request_retry = retry_request
+            if controlled and proven and self.actions.dispatcher.blocked:
+                if self.goals.phase != "blocked":
+                    self.goals.block("action_fault_requires_explicit_review")
+                self._update_stop("proven")
+                return  # full physical proof never clears an independent fault latch
             phase_before = self.goals.phase
+            terminal = self.goals._terminal_stop
+            terminal_hook = (self.completion_hook is not None and terminal is not None
+                             and terminal[1] == epoch and phase_before == "stopping")
             activated = self.goals.resolve_stop(epoch, proven,
                 activate=self.mode != "disabled" and self.actions.control_mode == "decision" and
-                self.actions._runtime_state in {"ready", "running"}) if phase_before != "awaiting_llm" else False
+                self.actions._runtime_state in {"ready", "running"}) if (
+                    phase_before != "awaiting_llm" and not terminal_hook) else False
             if not proven:
                 # resolve_stop already marks an ordinary failed stop blocked;
                 # do not revoke/change goal epoch repeatedly while proving it.
@@ -871,6 +1379,10 @@ class DecisionService:
                 self._update_stop("requested" if self._stop_pending else "failed", error)
             elif not activated:
                 self._update_stop("proven")
+        if proven and terminal_hook:
+            self._finish_proven_terminal(terminal)
+        if proven and phase_before == "awaiting_llm":
+            self._finish_proven_completion(goal, epoch)
         if activated:
             try:
                 self.actions.dispatcher.review_stops().result(self._io_timeout)
@@ -910,7 +1422,7 @@ class DecisionService:
         with self._condition:
             self._settle_observed_stop()
         if now - self._last_poll_ns >= 20_000_000:
-            self._poll_rows()
+            self._observe_progress_rows()
             self._last_poll_ns = now
             self._progress()
         self._process_control()
@@ -942,6 +1454,10 @@ class DecisionService:
                 else:
                     try:
                         self._apply(snapshot, BackendDecision.parse(result.to_dict()))
+                    except (_ApplicationIOError, OSError, FutureTimeout, LedgerBusy, LedgerClosed, LedgerFault, DispatcherBusy):
+                        # Preserve upstream worker-fault handling while the local
+                        # finally block releases the backend-switch application gate.
+                        raise
                     except Exception as exc:
                         reason = exc.error.code + ":" + exc.error.path if isinstance(exc, ContractError) else str(exc)
                         self._record(snapshot, "discarded", reason)
@@ -951,7 +1467,20 @@ class DecisionService:
                 with self._condition:
                     self._backend_applying = False
         with self._condition:
-            if self._live_snapshot is None and self._dirty and now >= self._next_request_ns:
+            goal, _, phase = self.goals.current()
+            pipeline = self._pipeline_for(goal)
+            bound_goal = pipeline is not None and pipeline.owns(goal)
+            if bound_goal:
+                # No model polling for an already-bound goal, including while its
+                # command is active or while committed completion is being observed.
+                if (phase != "active" or pipeline.phase != "running" or pipeline.goal_id != goal.payload()["goal_id"]
+                        or pipeline.steps[-1].get("dispatch_attempted") or self._current_rows(goal)):
+                    return
+                pipeline.steps[-1]["dispatch_attempted"] = True
+                snapshot = self.build_snapshot()
+            elif (self._live_snapshot is None and self._dirty and now >= self._next_request_ns
+                    and self._instruction_input is None and self._instruction_running is None
+                    and self._primitive_request is None and self._primitive_running is None):
                 self._dirty = False
                 snapshot = self.build_snapshot()
                 if snapshot and snapshot.owners:
@@ -959,6 +1488,18 @@ class DecisionService:
                     self._backend_input = snapshot
                     self._next_request_ns = now + self._interval_ns
                     self._condition.notify_all()
+        if bound_goal and snapshot is not None:
+            try:
+                self._apply(snapshot, None)
+            except (OSError, FutureTimeout, _ApplicationIOError, LedgerBusy, LedgerClosed, LedgerFault, DispatcherBusy):
+                raise
+            except Exception as exc:
+                with self._condition:
+                    if pipeline.active and pipeline.owns(self.goals.current()[0]):
+                        self.request_stop("bound_dispatch_rejected")
+                        pipeline.phase, pipeline.reason = "rejected", str(exc)[:128]
+                        pipeline.steps[-1].update(state="rejected", reason=pipeline.reason)
+                self._record(snapshot, "discarded", str(exc))
 
     def _run(self) -> None:
         while True:
@@ -968,6 +1509,8 @@ class DecisionService:
             try:
                 self._process_control()
                 self._step()
+                if self.primitives is not None:
+                    self.primitives.tick()
             except Exception as exc:
                 with self._condition:
                     if self._closed:
@@ -1005,6 +1548,13 @@ class DecisionService:
                     "config_revision": self.config_revision, "decisions": copy.deepcopy(list(self._decisions)),
                     "catalog_revision": self.catalog.snapshot().revision,
                     "environment_revision": self.actions._environment_revision,
+                    "instruction": {
+                        "ready": self.instruction_ready()[0],
+                        "reason": self.instruction_ready()[1],
+                        "rounds": self._instruction_rounds,
+                        "last": copy.deepcopy(self._last_instruction),
+                    },
+                    "primitives": self.primitives.status() if self.primitives is not None else None,
                     "closed": self._closed}
 
     def snapshot(self) -> dict | None:
@@ -1018,6 +1568,8 @@ class DecisionService:
         receipt = self.request_stop("decision_service_close")
         with self._condition:
             self._closed = True
+            # Release any caller still waiting on a queued instruction round.
+            self._settle_instruction_locked("unknown", "closed")
             self._condition.notify_all()
         errors = []
         try:

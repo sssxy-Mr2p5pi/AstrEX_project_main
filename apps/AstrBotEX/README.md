@@ -1,5 +1,7 @@
 # AstrBotEX
 
+决策技术入口：[Laya 协议与部署](docs/B07-LAYA-BACKEND.md)、[管理 API 与页面](docs/B08-DECISION-MANAGEMENT.md)、[来源与复验入口](docs/LOCAL_DEVELOPMENT_INTEGRATION_RESULT.md)。管理 HTTP 只监听 `127.0.0.1`，需要管理凭据；远程访问使用 SSH 隧道。
+
 2026-09 ROS 2 环境框架：在同一个 8765 Dashboard 的“06 环境”中切换普通/ROS 2，
 通过插件声明的端口收发 ROS 消息。见 [SDK 与 API](docs/ROS2-SDK.md)、
 [部署说明](docs/ROS2-DEPLOYMENT.md) 和 [验收记录](docs/ROS2-ACCEPTANCE.md)。
@@ -21,6 +23,16 @@ AstrBotEX 位于推理模型与机器人底层控制系统之间：推理模型�
 - **底层控制系统**：完成运动闭环、执行器控制和独立于上层软件的物理安全保护。
 
 推理模型只选择 AstrBotEX 当前允许的高层动作，不直接调用硬件插件。AstrBotEX 保有动作执行权，并结合现场状态、观测时效性和执行反馈决定提案是否可以执行，以及何时需要重新调用推理模型进行计划调整。
+
+### 当前决策链路与任务边界
+
+- `HostTask` 是 Host/A.E.B 持有的多步骤任务；`currentGoal` 是交给 EX 的一个当前步骤及已绑定参数，不是整份计划。EX 不自行生成下一步 Goal。
+- 普通聊天由同一 LLM 选择直接回复、澄清或调用请求局部的 `manage_astrbotex_task`，不另设 router 模型或逐任务 admin-only/审批。Host 提供可信身份、任务归属与持久化受理回执；已有任务的本人 update/cancel/review 不因 EX disabled 或规划 provider 不可用而失去控制入口。
+- provider 支持固定 `jev-1.13.0` 和 `typed-decisions`、schema v2 连接配置、Laya external/owned 分离及无动作的最小推理 probe。保存或 probe 不启动 runtime、不授执行；EX 启用操作应用所选配置、切换 decision control mode、启动 runtime 并启用生产执行 gate，仍需新的当前 Goal。
+- EX 在 dispatch 前拦截低置信选择或 `request_replan`，保留原 choice/score；先关 gate、取得实际停止证明、持久化退役草稿，再经当前 Goal/epoch 的 CAS 退役并发布反馈。证明/存储失败不冒充成功；Host 只重规划未完成后缀，已完成前缀不得重放。正常模型 wait 不隐式变成重规划。
+- 目录使用已加载的 manifest/config 与实际插件 generation/state，并核对当前磁盘差异和有界 guide；未就绪、目录变化或 guide 不可用的 owner 可见但不可执行。不把磁盘新版本冒充已加载版本。
+
+普通 Host 回复的去重边界是受支持的 buffered 消息路径中的一个逻辑结果，不是保证送达或每个物理消息包恰好一次；第三方强制 live/streaming、主动发送和直接 `event.send` 不在该保证内。详见 [技术说明](TECHNICAL.md#host-工具与公开回复边界)。
 
 ## 核心特性
 
@@ -152,7 +164,7 @@ EXplugin 设备适配层
 ```powershell
 cd D:\Code\AstrBotEX
 python -m pip install -e .
-python -m astrbot_ex.core.api_server --host 0.0.0.0 --port 8765 --tick-hz 20
+python -m astrbot_ex.core.api_server --host 127.0.0.1 --port 8765 --tick-hz 20
 ```
 
 也可以使用项目自带的启动脚本：
@@ -198,7 +210,7 @@ D:\Code\AstrBotEX
 |-- dashboard\                # Web 运维界面
 |-- plugins\                  # 本地插件分类目录
 |   |-- control\              # 控制插件
-|   |-- decision\             # 决策插件
+|   |-- decision\             # 决策插件  
 |   |-- interaction\          # 交互插件
 |   |-- perception\           # 感知插件
 |   |-- special\              # 特殊功能插件
@@ -213,18 +225,47 @@ D:\Code\AstrBotEX
 
 ### 插件说明
 
-`plugins/` 目录包含六个分类目录，当前仅内置一个 YOLO 视觉插件（`astrbotex_embedded_yolo_vision_plugin`），默认不启用。其他插件需要从 EXplugin 项目部署或自行开发。
+移动抓取模拟插件仅用于自动化测试，不属于运行时自动发现的内置插件。协议说明见 [移动抓取测试夹具](tests/fixtures/mobile_manipulation/guide.md)。
+
+外部机器人插件通过 `create_primitive_provider(observations, registry)` 提供动作目录及参数绑定。在插件管理中安装 ZIP、配置 ROS 端口并启用。JetMax 的四个元动作和 ROS 包由 [JetMax-Control](https://github.com/sssxy-Mr2p5pi/jetmax_control) 维护。
+
+已有上层结构化动作时，选择 `structured` 后端，通过 A.E.B 在指令段中传入 `structured_action`。使用模型从文本填参时，选择 `openai_json` 并配置兼容的服务地址、模型和凭据。两条路径均由已启用的元动作插件校验参数，再交给 EX 执行。
+
+### 上层结构化动作
+
+在 Dashboard 的「决策」页选择「上层结构化动作」并保存。启用 EX 前可测试本地入口；它需要恰好一个已启用且就绪的动作插件，测试本身不会调用模型或执行动作。
+
+可信上层通过控制通道调用 `upper.steps.inject`，为每个指令段提供插件能识别的 `structured_action` 对象。原有的 `text` 字段仍然必填。动作由插件声明，可通过 `upper.capabilities.get` 查询；批次进度通过 `upper.primitives.get` 查询。`injected` 回执表示首段已绑定，执行结果以进度为准。仅发送文字的 A.E.B 版本需要先适配该字段。
+
+A.E.B 手动同步目录时，在 `upper.capabilities.get` 中显式传入 `include_registered_actions: true`。可信 Control 连接收到 `registered_actions`，其中包含 V2 和旧版 Topic 动作的 ID 及当时的可用状态。该目录不包含 EX 动作提示词；空数组表示 EX 当前没有已注册的动作。
+
+### 自然语言动作
+
+在「决策 → 自然语言动作」填写兼容 Chat Completions 的服务地址、模型和认证方式。模型需支持 JSON 对象输出。选择这个供应商并启用 EX 后，A.E.B 可通过现有 `upper.steps.inject` 发送原有的 `text`，每段最多解析为 8 个有先后顺序的动作。EX 先校验该段的全部参数，再逐个按当前执行条件放行；失败、停止或执行状态不明时没有后续动作。执行进度仍通过 `upper.primitives.get` 查询。`injected` 不是执行成功。
+
+在「动作」页可查看插件登记的动作、编辑提示词或恢复插件默认值。参数规则来自插件。输入示例运行「试解析」会使用已保存的模型配置和当前提示词草稿，只返回动作顺序和参数。插件修改动作说明、参数规则或默认提示词后，旧覆盖会保留记录并停止生效，直到重新保存。
+
+动作页同时支持 V2 SDK 动作和旧版 Topic 动作。旧版没有设备完成回执，只能单独执行或作为整个批次的最后一步；EX 会重新检查插件、运行状态和必需的观测，然后发布到声明的 Topic。进度为 `published` 时表示已发布，设备是否完成仍未知。需要等待完成后再接下一步的动作应使用 V2。外部 `bridge.proposal.submit` 在决策模式下仍然禁用。
+
+插件可通过 `create_primitive_provider(observations, registry)` 提供 `catalog`、`bind_structured(action)` 和 `execution_params(binding)`，并可选提供 `tool_definitions()`。绑定函数返回状态为 `ready` 的对象时必须给出该插件声明的 `action_id`；执行参数仍经 EX 原有动作准入检查。
 
 ## 开发与测试
 
 ### 运行测试
 
+在本仓库根运行保留的单元测试：
+
 ```powershell
-cd D:\Code\AstrBotEX
-python -m unittest discover -s tests
+python -B -m unittest discover -s tests -t . -v
 ```
 
-当前测试覆盖核心运行时、插件系统、安全检查、感知融合、交互链路、备份恢复等功能模块。
+当前单元测试覆盖核心运行时、插件系统、安全检查、感知融合、交互链路、备份恢复等功能模块。系统组合、ROS 和评估测试迁至独立 [AstrBotVLA-tests](https://github.com/Steven-Wang-120/AstrBotVLA-tests) 仓库；测试驱动命名空间为 `validation_drivers`。从其根目录运行严格验收（显式指定两个独立功能仓库）：
+
+```powershell
+python -B run_validation.py ex-offline --ex-checkout ../ex --aeb-checkout ../aeb
+```
+
+精确提交锁、开发态 `--allow-dirty`、离线 Host 镜像与 native ROS 的使用见该仓库 README；没有 ROS 的 skip 不计入验收。
 
 ### API 文档
 

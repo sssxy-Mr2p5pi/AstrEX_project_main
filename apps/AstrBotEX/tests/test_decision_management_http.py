@@ -152,6 +152,43 @@ class DecisionManagementHTTPTests(ManagementHTTPFixture, unittest.TestCase):
             set_mode.assert_not_called()
         self.assert_idle()
 
+    def test_structured_config_probes_and_activates_without_model_or_credentials(self):
+        from types import SimpleNamespace
+
+        config = self.get_config()["saved"]
+        config["backend"] = "structured"
+        code, _, _ = self.write("/config", {"config": config})
+        self.assertEqual(code, 200)
+        code, missing, _ = self.write("/test", {"provider": "structured"})
+        self.assertEqual(code, 202)
+        self.assertEqual(self.operation(missing)["result"]["error_code"], "primitive_provider_unavailable")
+        self.assert_idle()
+
+        provider = SimpleNamespace(catalog={}, bind_structured=lambda command: command,
+                                   execution_params=lambda binding: binding["params"])
+        self.server.decision_service.set_primitive_owner(
+            SimpleNamespace(create_primitive_provider=lambda *_: provider), None, owner_id="fixture")
+        code, probe, _ = self.write("/test", {"provider": "structured"})
+        self.assertEqual(code, 202)
+        result = self.operation(probe)["result"]
+        self.assertTrue(result["ok"])
+        self.assertFalse(result["network_called"])
+        self.assertFalse(result["inference_called"])
+        self.assertTrue(result["binding"]["current_config_verified"])
+        self.assert_idle()
+        _, view, _ = self.request("/api/v1/ex/decision/view")
+        self.assertTrue(view["ex"]["can_start"])
+
+        code, activation, _ = self.write("/mode", {"mode": "execute"})
+        self.assertEqual(code, 202)
+        self.assertEqual(self.operation(activation)["state"], "succeeded")
+        self.assertEqual(self.server.decision_service.status()["mode"], "execute")
+        self.assertEqual(self.server.action_ledger.list_commands().result(1), ())
+        code, stop, _ = self.write("/stop", {"reason": "test_completed"})
+        self.assertEqual(code, 202)
+        self.assertEqual(self.operation(stop)["state"], "succeeded")
+        self.assert_idle()
+
     def test_concurrent_cas_only_one_save_succeeds_and_old_write_cannot_overwrite(self):
         original = self.get_config()
         barrier, results = threading.Barrier(3), []
@@ -170,6 +207,56 @@ class DecisionManagementHTTPTests(ManagementHTTPFixture, unittest.TestCase):
         self.assertEqual(current["revision"], original["revision"] + 1)
         self.assertEqual(self.write("/config", {"config": original["saved"]}, version=original)[0], 409)
         self.assertEqual(self.get_config(), current)
+
+    def test_concurrent_cas_waits_for_in_progress_publication_without_storage_fault(self):
+        from astrbot_ex.core.decision import config as config_module
+        original = self.get_config()
+        store = self.server.decision_management.store
+        publishing, release, checking, second_done = (threading.Event() for _ in range(4))
+        results, errors = [], []
+        rollback, check = config_module._rollback_copy, store.check
+
+        def held_rollback(path, source=None):
+            backup = rollback(path, source)
+            if Path(path) == store.path:
+                publishing.set()
+                if not release.wait(3):
+                    raise TimeoutError('publication latch')
+            return backup
+
+        def observed_check(*args):
+            if publishing.is_set():
+                checking.set()
+            return check(*args)
+
+        def save(done=None):
+            try:
+                results.append(self.write('/config', {'config': copy.deepcopy(original['saved'])}, version=original))
+            except BaseException as exc:
+                errors.append(exc)
+            finally:
+                if done is not None:
+                    done.set()
+
+        threads = [threading.Thread(target=save), threading.Thread(target=save, args=(second_done,))]
+        with patch.object(config_module, '_rollback_copy', side_effect=held_rollback), \
+             patch.object(store, 'check', side_effect=observed_check):
+            try:
+                threads[0].start()
+                self.assertTrue(publishing.wait(2))
+                threads[1].start()
+                self.assertTrue(checking.wait(2))
+                self.assertFalse(second_done.wait(.05), 'a concurrent check must wait for the active writer')
+            finally:
+                release.set()
+                for thread in threads:
+                    if thread.ident is not None:
+                        thread.join(3)
+        self.assertFalse(errors, errors)
+        self.assertTrue(all(not thread.is_alive() for thread in threads))
+        self.assertEqual(sorted(item[0] for item in results), [200, 409], results)
+        self.assertFalse(store.storage_uncertain)
+        self.assertEqual(self.get_config()['revision'], original['revision'] + 1)
 
     def test_invalid_session_and_readonly_execution_model_fields_do_not_write(self):
         original = self.get_config()
@@ -210,11 +297,21 @@ class DecisionManagementHTTPTests(ManagementHTTPFixture, unittest.TestCase):
         self.assertNotIn(marker, json.dumps(current))
         self.assertEqual(current["revision"], original["revision"] + 1)
         secret_files = list((self.root / "secrets").iterdir())
-        self.assertEqual((self.root / "secrets").stat().st_mode & 0o777, 0o700)
+        if os.name != "nt":
+            self.assertEqual((self.root / "secrets").stat().st_mode & 0o777, 0o700)
+        else:
+            # Windows stat does not expose POSIX permissions; verify chmod intent.
+            with patch("os.chmod", wraps=os.chmod) as chmod:
+                from astrbot_ex.core.decision.config import SecretStore
+                SecretStore(self.root)
+            chmod.assert_any_call(self.root / "secrets", 0o700)
+            for path in secret_files:
+                if path.is_file():
+                    chmod.assert_any_call(path, 0o600)
         self.assertTrue(any(path.read_text() == marker or path.read_text().strip() == marker
                             for path in secret_files if path.is_file()))
         for path in secret_files:
-            if path.is_file():
+            if path.is_file() and os.name != "nt":
                 self.assertEqual(path.stat().st_mode & 0o777, 0o600)
         code, kept, _ = self.write("/secret", {"action": "keep"}, version=current)
         self.assertEqual(code, 200)
@@ -259,19 +356,40 @@ class DecisionManagementHTTPTests(ManagementHTTPFixture, unittest.TestCase):
         wrong = {**self.get_config(), "ex_session": "stale-ex-session"}
         self.assertEqual(self.write("/stop", version=wrong)[0], 409)
 
-    def test_ordinary_assembly_cannot_gain_laya_execution_from_http(self):
+    def test_builtin_laya_can_activate_but_injected_transport_cannot_gain_execution_from_http(self):
+        from astrbot_ex.core.decision.backends.registry import create_backend
+        from tests.test_laya_backend import FixtureTransport
+
         original = self.get_config()
         saved = copy.deepcopy(original["saved"])
         saved["backend"] = "laya"
+        saved["laya"]["service_connection"]["base_url"] = "http://127.0.0.1:1"
         self.assertEqual(self.write("/config", {"config": saved}, version=original)[0], 200)
         code, accepted, _ = self.write("/mode", {"mode": "execute"})
-        if code == 202:
-            operation = self.operation(accepted)
-            self.assertIn(operation["state"], {"failed", "blocked"})
-        else:
-            self.assertEqual(code, 409)
-        self.assertEqual(self.server.decision_service.status()["mode"], "disabled")
+        self.assertEqual(code, 202)
+        self.assertEqual(self.operation(accepted)["state"], "succeeded")
+        self.assertTrue(self.server.decision_service.backend.execution_allowed)
+        self.assertEqual(self.server.controller.runtime.state.value, "running")
+        self.assertIsNone(self.server.decision_service.goals.active)
         self.assertEqual(self.server.action_ledger.list_commands().result(1), ())
+        code, accepted, _ = self.write("/stop")
+        self.assertEqual(code, 202)
+        self.assertEqual(self.operation(accepted)["state"], "succeeded")
+        self.assert_idle()
+        # Force a fresh backend installation rather than reusing the effective live one.
+        self.assertEqual(self.write("/config", {"config": saved})[0], 200)
+
+        def injected(name, **kwargs):
+            if name == "laya":
+                kwargs["transport"] = FixtureTransport()
+            return create_backend(name, **kwargs)
+        with patch("astrbot_ex.core.decision.management.create_backend", side_effect=injected):
+            code, accepted, _ = self.write("/mode", {"mode": "execute"})
+            self.assertEqual(code, 202)
+            self.assertEqual(self.operation(accepted)["state"], "failed")
+        self.assertFalse(self.server.decision_service.backend.execution_allowed)
+        self.assertFalse(self.server.decision_service.status()["gate_open"])
+        self.assert_idle()
 
     def test_backup_excludes_secret_credentials_and_restore_creates_new_version(self):
         marker = "B08-BACKUP-SECRET-MUST-NOT-EXPORT"

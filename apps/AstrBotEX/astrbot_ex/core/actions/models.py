@@ -129,6 +129,11 @@ def _string_json_size(value: str, limit: int | None = None) -> int | None:
     size = 2
     if limit is not None and size > limit:
         return -1
+    # Most wire keys and identifiers are short, printable ASCII. Keep the
+    # incremental path for long inputs so oversized strings still exit early.
+    if len(value) <= 256 and value.isascii() and value.isprintable():
+        size += len(value) + value.count('"') + value.count(chr(92))
+        return -1 if limit is not None and size > limit else size
     for char in value:
         codepoint = ord(char)
         if codepoint < 0x20:
@@ -1431,6 +1436,23 @@ class ActionCommand:
         }
 
 
+def validate_stop_scope(value: Any, path: str = "scope") -> None:
+    """Validate the stated observation bounds without inventing thresholds."""
+    scope = require_object(value, path)
+    for key in scope:
+        if key not in {"load", "window_ms", "range_raw"}:
+            reject(ErrorCode.UNKNOWN_FIELD, f"{path}.{key}", "unknown stop scope field")
+    for key in ("load", "window_ms", "range_raw"):
+        if key not in scope:
+            reject(ErrorCode.MISSING_FIELD, f"{path}.{key}", "is required")
+    if type(scope["load"]) is not str or scope["load"] not in {"unloaded", "loaded"}:
+        reject(ErrorCode.ENUM_VIOLATION, f"{path}.load", "must be unloaded or loaded")
+    if type(scope["window_ms"]) is not int or scope["window_ms"] <= 0:
+        reject(ErrorCode.INVALID_TYPE, f"{path}.window_ms", "must be a positive integer")
+    if type(scope["range_raw"]) is not int or scope["range_raw"] < 0:
+        reject(ErrorCode.INVALID_TYPE, f"{path}.range_raw", "must be a nonnegative integer")
+
+
 def validate_stop_evidence(details: dict[str, Any], path: str = "details") -> None:
     """A canceled report needs explicit positive plugin stop evidence."""
     if "stop_evidence" not in details:
@@ -1442,10 +1464,14 @@ def validate_stop_evidence(details: dict[str, Any], path: str = "details") -> No
     if not stopped:
         reject(ErrorCode.ENUM_VIOLATION, f"{path}.stop_evidence.stopped", "must be true")
     for key in evidence:
-        if key not in {"stopped", "source", "reference"}:
+        if key not in {"stopped", "source", "reference", "scope"}:
             reject(ErrorCode.UNKNOWN_FIELD, f"{path}.stop_evidence.{key}", "unknown evidence field")
         if key in {"source", "reference"}:
             require_id(evidence[key], f"{path}.stop_evidence.{key}")
+    if evidence.get("source") == "stop_window" and "scope" not in evidence:
+        reject(ErrorCode.MISSING_FIELD, f"{path}.stop_evidence.scope", "stop_window requires scope")
+    if "scope" in evidence:
+        validate_stop_scope(evidence["scope"], f"{path}.stop_evidence.scope")
 
 
 @dataclass(slots=True)
@@ -1529,6 +1555,7 @@ class ActionDeclarationV2:
     max_duration_ms: int | None = None
     cancel_timeout_ms: int | None = None
     danger: str = "low"
+    prompt: str = ""
 
     def supports(self, operation: str) -> bool:
         return operation in self.operations
@@ -1548,6 +1575,8 @@ class ActionDeclarationV2:
             data["max_duration_ms"] = self.max_duration_ms
         if self.cancel_timeout_ms is not None:
             data["cancel_timeout_ms"] = self.cancel_timeout_ms
+        if self.prompt:
+            data["prompt"] = self.prompt
         return data
 
 
@@ -1583,7 +1612,7 @@ class ActionManifestV2:
 
 def _validate_action_declaration(owner: str, raw: Any, path: str) -> ActionDeclarationV2:
     item = require_object(raw, path)
-    _reject_unknown_fields(item, frozenset({"action_id", "description", "schema", "resources", "operations", "requires_runtime_state", "requires_observations", "max_duration_ms", "cancel_timeout_ms", "danger"}), path)
+    _reject_unknown_fields(item, frozenset({"action_id", "description", "schema", "resources", "operations", "requires_runtime_state", "requires_observations", "max_duration_ms", "cancel_timeout_ms", "danger", "prompt"}), path)
     action_id = require_id(item.get("action_id"), f"{path}.action_id")
     if _ACTION_ID_RE.match(action_id) is None:
         reject(ErrorCode.INVALID_ACTION_ID, f"{path}.action_id", f"invalid action_id: {action_id}")
@@ -1594,6 +1623,9 @@ def _validate_action_declaration(owner: str, raw: Any, path: str) -> ActionDecla
             f"action_id must be owned by '{owner}': {action_id}",
         )
     description = require_text(item.get("description"), f"{path}.description")
+    prompt = item.get("prompt", "")
+    if not isinstance(prompt, str) or len(prompt) > 4000:
+        reject(ErrorCode.INVALID_TYPE, f"{path}.prompt", "must be text of at most 4000 characters")
     schema = item.get("schema")
     if schema is None:
         reject(ErrorCode.MISSING_FIELD, f"{path}.schema", "is required")
@@ -1662,6 +1694,7 @@ def _validate_action_declaration(owner: str, raw: Any, path: str) -> ActionDecla
         max_duration_ms=max_duration_ms,
         cancel_timeout_ms=cancel_timeout_ms,
         danger=danger,
+        prompt=prompt.strip(),
     )
 
 

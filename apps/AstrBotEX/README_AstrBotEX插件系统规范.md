@@ -344,7 +344,7 @@ astrbotex_zmq_vision_plugin.detections
 
 ## 7. `config.json` 运行期 Pub/Sub 配置
 
-`plugin.json` 声明的是“这个插件能发什么、能订什么”。
+`plugin.json` 声明的是“这个插件能发什么、能订什么”。  
 真正当前是否启用，则建议放在 `config.json` 中。
 
 推荐结构：

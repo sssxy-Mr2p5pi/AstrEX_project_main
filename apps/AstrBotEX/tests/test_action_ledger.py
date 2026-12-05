@@ -52,6 +52,76 @@ class LedgerTests(unittest.TestCase):
             self.ledger.close()
             self.ledger = None
 
+    def test_progress_during_write_sees_only_committed_status_reservations_and_proof(self):
+        self._close()
+        self.ledger = ledger = ActionLedger(self.path, publish_progress=True)
+        self.admit(command("a"), ["axis"], BINDING).result()
+        ledger.report("a", BINDING, ActionStatus.UNKNOWN).result()
+        entered, release = threading.Event(), threading.Event()
+
+        def hold_before_commit():
+            entered.set()
+            if not release.wait(5):
+                raise RuntimeError("test did not release writer")
+            return 0
+
+        def install(conn):
+            conn.create_function("hold_writer", 0, hold_before_commit)
+            conn.execute("CREATE TEMP TRIGGER hold_release AFTER DELETE ON resources "
+                         "BEGIN SELECT hold_writer(); END")
+
+        ledger._submit(install).result()
+        evidence = StopEvidence("a", True, "operator", "review")
+        pending = ledger.reconcile_stop("a", BINDING, evidence)
+        try:
+            self.assertTrue(entered.wait(2))
+            # The ordered read must still fence an authority check behind the writer.
+            ordered = ledger.stop_proof("a", BINDING)
+            rows, proven = ledger.committed_progress()
+            self.assertEqual([(r.status, r.held_resources) for r in rows], [(ActionStatus.UNKNOWN, ("axis",))])
+            self.assertEqual(proven, frozenset())
+            self.assertFalse(ordered.done())
+        finally:
+            release.set()
+        pending.result(2)
+        self.assertEqual(ordered.result(2), evidence)
+        rows, proven = ledger.committed_progress()
+        self.assertEqual(rows, ledger.list_commands().result())
+        self.assertEqual((rows[0].held_resources, proven), ((), frozenset({"a"})))
+        self._close()
+        with self.assertRaises(LedgerClosed):
+            ledger.committed_progress()
+        self.ledger = ActionLedger(self.path, publish_progress=True)
+        self.assertEqual(self.ledger.committed_progress(), (rows, proven))
+
+    def test_progress_falls_back_to_ordered_scan_instead_of_truncating_history(self):
+        self._close()
+        with patch("astrbot_ex.core.actions.ledger._PROGRESS_LIMIT", 2):
+            self.ledger = ActionLedger(self.path, publish_progress=True)
+            for cid in ("a", "b"):
+                self.admit(command(cid), [], BINDING).result()
+            self.assertEqual(self.ledger.committed_progress()[0], self.ledger.list_commands().result())
+            self.admit(command("c"), [], BINDING).result()
+            self.assertIsNone(self.ledger.committed_progress())
+            self.assertEqual(len(self.ledger.list_commands().result()), 3)
+
+    def test_legacy_delete_mode_migrates_to_wal_without_losing_admission(self):
+        self.admit(command("reserved"), ["arm"], BINDING).result()
+        self._close()
+        conn = sqlite3.connect(self.path)
+        try:
+            self.assertEqual(conn.execute("PRAGMA journal_mode=DELETE").fetchone(), ("delete",))
+        finally:
+            conn.close()
+        self.ledger = ActionLedger(self.path)
+        modes = self.ledger._submit(lambda db: (
+            db.execute("PRAGMA journal_mode").fetchone()[0],
+            db.execute("PRAGMA synchronous").fetchone()[0],
+        )).result()
+        self.assertEqual(modes, ("wal", 2))
+        self.assertFalse(self.admit(command("reserved"), ["arm"], BINDING).result().admitted_new)
+        self.assertEqual(self.ledger.get("reserved").result().held_resources, ("arm",))
+
     def test_duplicate_ten_retries_and_changed_payload_or_reservation_conflict(self) -> None:
         first = self.admit(command("one"), ["arm"], BINDING).result()
         self.assertTrue(first.admitted_new)
@@ -110,7 +180,8 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(terminal.held_resources, ())
         copy = terminal.details
         copy["result"].append(2)
-        self.assertEqual(self.ledger.get("one").result().details, {"result": [1]})
+        self.assertEqual(self.ledger.get("one").result().details, {
+            "result":[1],"terminal_snapshot_id":self.ledger.terminal_snapshot('one').result().snapshot_id})
         events = self.ledger.events(limit=2).result()
         self.assertEqual(len(events), 2)
         all_events = events + self.ledger.events(after_seq=events[-1].event_seq).result()
@@ -301,6 +372,38 @@ class LedgerTests(unittest.TestCase):
         self.assertEqual(len(page), 17)
         self.assertGreater(self.ledger.list_commands(after_id=page[-1].command_id, limit=17).result()[0].command_id,
                            page[-1].command_id)
+
+    def test_sqlite_busy_health_reports_real_busy_result_code(self) -> None:
+        self.ledger._submit(lambda db: db.execute("PRAGMA busy_timeout=0").fetchall()).result(2)
+        other = sqlite3.connect(self.path)
+        try:
+            other.execute("BEGIN IMMEDIATE")
+            with self.assertRaises(LedgerFault):
+                self.admit(command("contended"), ["arm"], BINDING).result(2)
+        finally:
+            other.close()
+        self.assertEqual(self.ledger.health.sqlite_busy_errors, 1)
+        self.assertTrue(self.ledger.health.admission_blocked)
+        with self.assertRaises(LedgerFault):
+            self.ledger.close()
+        self.ledger = None
+
+    def test_python310_contention_without_native_code_is_counted_and_faulted(self) -> None:
+        # Python 3.10 raises SQLite errors without sqlite_errorcode/name.
+        failure = sqlite3.OperationalError('database is locked')
+        self.assertFalse(hasattr(failure, 'sqlite_errorcode'))
+        def fail(conn):
+            raise failure
+        try:
+            with self.assertRaises(LedgerFault):
+                self.ledger._submit(fail).result(3)
+            self.assertEqual(self.ledger.health.sqlite_busy_errors, 1)
+            self.assertTrue(self.ledger.health.admission_blocked)
+            self.assertTrue(self.ledger.health.faulted)
+        finally:
+            with self.assertRaises(LedgerFault):
+                self.ledger.close()
+            self.ledger = None
 
     def test_real_sqlite_write_failure_blocks_admission(self) -> None:
         # SQLite's query_only switch gives a deterministic storage write error.
