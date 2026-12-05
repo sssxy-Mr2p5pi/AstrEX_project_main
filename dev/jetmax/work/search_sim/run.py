@@ -80,6 +80,8 @@ def start(engine, scene_id, text=None, cancel=False, restart_check=False):
             args = ros_command(ex_python, HERE / "fake_frontend.py", run, text)
             if cancel:
                 args.append("--cancel")
+            if restart_check:
+                args.append("--record-motion")
             children["client"] = spawn(args, run, "client.log", env)
             while children["client"].poll() is None:
                 for name in ("engine", "ros", "ex", "action"):
