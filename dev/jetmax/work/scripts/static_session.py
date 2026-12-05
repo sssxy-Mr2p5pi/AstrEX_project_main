@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 
 WORK = Path(__file__).resolve().parents[1]
 CHECKOUT = WORK.parents[2]
-MAIN = CHECKOUT.parent.parent / 'AstrEX_project_main'
+MAIN = CHECKOUT
 ARTIFACTS = MAIN / 'artifacts/sim'
 if os.environ.get('JETMAX_STATIC_WORKTREE_OUTPUT') == '1':
     ARTIFACTS = WORK.parent / 'evidence/static-vision'

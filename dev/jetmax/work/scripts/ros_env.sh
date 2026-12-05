@@ -1,15 +1,12 @@
 #!/usr/bin/env bash
 # Source only in a dedicated system-ROS process, never in Isaac Python.
 JETMAX_ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../../.." && pwd -P)"
-if [ "$JETMAX_ROOT" != /home/sssxy/Projects/AstrEX_worktrees/jetmax-ros2-isaac ]; then
-    echo 'Wrong JetMax checkout' >&2; return 2
-fi
 export JETMAX_ROOT
 unset PYTHONHOME PYTHONPATH LD_LIBRARY_PATH AMENT_PREFIX_PATH COLCON_PREFIX_PATH CMAKE_PREFIX_PATH VIRTUAL_ENV
 unset CONDA_PREFIX CONDA_DEFAULT_ENV CONDA_PROMPT_MODIFIER CONDA_SHLVL
 export PATH="/usr/bin:/bin:$PATH"
 source /opt/ros/jazzy/setup.bash
-JETMAX_DEPS="$JETMAX_ROOT/runtime/mobile_manipulation_deps/root"
+JETMAX_DEPS="${JETMAX_ROS_DEPS:-$JETMAX_ROOT/runtime/mobile_manipulation_deps/root}"
 JETMAX_PREFIX="$JETMAX_DEPS/opt/ros/jazzy"
 export AMENT_PREFIX_PATH="$JETMAX_PREFIX:${AMENT_PREFIX_PATH:-}"
 export CMAKE_PREFIX_PATH="$JETMAX_PREFIX:${CMAKE_PREFIX_PATH:-}"

@@ -1,0 +1,92 @@
+"""Trusted A.E.B. client for a single local AstrBot session."""
+import argparse
+import asyncio
+from pathlib import Path
+import sys
+import time
+
+from contract import ACTION, WORK, save
+sys.path.insert(0, str(WORK.parents[2] / "apps/adapters/astrbot/A.E.B"))
+from astrbot_plugin_astrbotex_interaction.control_channel import ControlChannel
+from astrbot_plugin_astrbotex_interaction.jetmax_client import JetMaxClient, RequestJournal, JetMaxError
+
+
+async def exercise(run, text, cancel=False):
+    upper = ControlChannel(peer_id="jetmax-sim-ex", robot_id="jetmax-sim", bind_host="127.0.0.1", port=8771)
+    await upper.start()
+    journal = RequestJournal(run / "aeb.sqlite3")
+    client = JetMaxClient(upper, peer_id="jetmax-sim-ex", robot_id="jetmax-sim",
+                          route_ref="jetmax-simulation", journal=journal, enabled=True)
+    caller = dict(caller_ref="fake-astrbot-session")
+    try:
+        end = time.monotonic() + 90
+        cat = None
+        while time.monotonic() < end:
+            if upper.online_peers():
+                try:
+                    cat = await client.catalog_get(**caller)
+                    if cat["execution_gate"]:
+                        break
+                except JetMaxError:
+                    pass
+            await asyncio.sleep(.15)
+        if not cat or not cat["execution_gate"]:
+            raise RuntimeError(f"Simulation catalog unavailable: {cat}")
+        entry, = cat["actions"]
+        if entry["action_id"] != ACTION:
+            raise ValueError("unexpected_simulation_catalog")
+        skill = await client.skill_get(entry["skill_ref"], cat["catalog_version"], **caller)
+        args = ([dict(text=text)], cat["catalog_version"], cat["prompt_version"])
+        rid = "grasp-" + run.parent.name
+        first = await client.submit(*args, request_id=rid, **caller)
+        replay = await client.submit(*args, request_id=rid, **caller)
+        if first["execution_ref"] != replay["execution_ref"]:
+            raise ValueError("idempotency_conflict")
+        ref = first["execution_ref"]
+        try:
+            await client.get(ref, caller_ref="different-session")
+        except JetMaxError as exc:
+            if exc.code != "execution_unavailable":
+                raise
+        else:
+            raise ValueError("foreign_caller_read_result")
+        end = time.monotonic() + 315
+        canceled = False
+        while time.monotonic() < end:
+            info = await client.get(ref, **caller)
+            if info.get("terminal_event_id"):
+                break
+            if info["state"] in {"rejected", "wait_observation", "need_intent", "blocked", "unsupported", "recovery_review"}:
+                save(run / "frontend.json", info)
+                return info
+            if cancel and not canceled and (run / "admission.json").exists():
+                await client.cancel(ref, "cancel the simulated grasp", request_id="cancel-once", **caller)
+                canceled = True
+            await asyncio.sleep(.2)
+        if not info.get("terminal_event_id"):
+            raise TimeoutError(f"Missing ledger terminal: {info}")
+        physical = info["physical"]
+        verdict = {"succeeded": "success", "failed": "failure", "canceled": "failure"}.get(physical["status"], "unknown")
+        assessment = await client.assess(dict(execution_ref=ref, step_ref=info["current_step_ref"],
+              terminal_event_id=info["terminal_event_id"], verdict=verdict, reason=physical["reason"] or physical["status"],
+              evidence_refs=physical["details"].get("evidence_refs", [])), **caller)
+        receipt = dict(text=text, skill=skill, first=first, duplicate=replay, execution=info, assessment=assessment)
+        save(run / "frontend.json", receipt)
+        return receipt
+    finally:
+        await client.close()
+        journal.close()
+        await upper.close()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("run", type=Path)
+    parser.add_argument("text")
+    parser.add_argument("--cancel", action="store_true")
+    args = parser.parse_args()
+    result = asyncio.run(exercise(args.run, args.text, args.cancel))
+    if "execution" not in result:
+        raise SystemExit(str(result))
+    info = result["execution"]
+    print(info["execution_ref"], info["terminal_event_id"], info["physical"]["status"], info["physical"]["reason"])

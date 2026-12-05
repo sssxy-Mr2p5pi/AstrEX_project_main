@@ -2,10 +2,6 @@
 set -euo pipefail
 jetmax_work="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
 jetmax_checkout="$(cd -- "$jetmax_work/../../.." && pwd -P)"
-if [[ "$jetmax_checkout" != /home/sssxy/Projects/AstrEX_worktrees/jetmax-ros2-isaac ]]; then
-    echo "Unexpected JetMax checkout: $jetmax_checkout" >&2
-    exit 2
-fi
 source "$jetmax_checkout/scripts/lib/isaac_common.sh"
 export ASTREX_ISAAC_OUTPUT_ROOT="$jetmax_checkout/dev/jetmax/evidence"
 export ROS_DOMAIN_ID=71 ROS_DISTRO=jazzy RMW_IMPLEMENTATION=rmw_fastrtps_cpp

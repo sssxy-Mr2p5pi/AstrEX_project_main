@@ -1,0 +1,163 @@
+{
+  "status": "STATIC_GENERATED",
+  "simulation_status": "NOT_RUN",
+  "generator": "dev/jetmax/work/scripts/prepare_model.py",
+  "source_manifest": "dev/jetmax/evidence/s2/assets.json",
+  "revision": "green-large-v2",
+  "replaces_rejected_snapshot": "dev/jetmax/evidence/s2/rejected-small-gripper-v1/snapshot_manifest.json",
+  "gripper_source_manifest": "dev/jetmax/evidence/s2/green_gripper_sources.json",
+  "outputs": [
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/robot.urdf",
+      "sha256": "2da1f78442d1b9d0e9678afdf166ada60a20de5d7588ab9afd89739fa1e83d79",
+      "bytes": 37264
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/robot_absolute.urdf",
+      "sha256": "2ac052842c126fdd34ab46cbdee0ee6b3e87c568b961d3976b47aae0c0595684",
+      "bytes": 38704
+    },
+    {
+      "path": "dev/jetmax/work/config/robot_profile.json",
+      "sha256": "2ac34078865b1ccc0433d0600d893508f4ce16d4609a55778257577a7b7ada9d",
+      "bytes": 12054
+    },
+    {
+      "path": "dev/jetmax/work/scripts/prepare_model.py",
+      "sha256": "39b592aac3167ffee626be7669559186c066c5fb4ede16ee69dba9085df691cd",
+      "bytes": 29088
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/Link1.STL",
+      "sha256": "2f97777030769e9cf7572a78bae5f48a51bc5850cde0faf77323af6d33b1c0a5",
+      "bytes": 751784
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/Link2.STL",
+      "sha256": "de94891310ad63851fe3c9207b6a32fd36b8d6cce73d1cc832f90453400c8826",
+      "bytes": 179384
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/Link3.STL",
+      "sha256": "454972e15228f3830ec8cd54b376403d2a7c7303ca08591e61b527c11ba6a35a",
+      "bytes": 130184
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/Link4.STL",
+      "sha256": "f2be6cc6b8d5acf63c88428c37cd8ddfe86f94aaf4e54352141ee91f6f55cbfd",
+      "bytes": 29184
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/Link5.STL",
+      "sha256": "ae9d22473edae6e44eb11bafdc26b6508319b1b12b217494db15fa449d96d248",
+      "bytes": 24684
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/Link6.STL",
+      "sha256": "9b9a751a1a48a329bd13179e4154abbf8c66835e64778549ca11644cb8a38b3e",
+      "bytes": 43984
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/Link7.STL",
+      "sha256": "33e110630f62fe12550fa13ca1e40edc31158e5bc79f432c6bae417608a8b4b1",
+      "bytes": 22684
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/Link9.STL",
+      "sha256": "4747f7d846f9cc0121e6e5476aad7e30b2b11656f3751f97fa4260eefb098d7a",
+      "bytes": 34884
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/base_link.stl",
+      "sha256": "85bcb6785925463d91c3baa4506e7b7d33d30c4c0b916605fc5ce4cab1d0cf9a",
+      "bytes": 485884
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/green_large_left_jaw.stl",
+      "sha256": "26deec7d9fbd618f982099ad403931fd9b11a11ad052c173e12208321d9f51e4",
+      "bytes": 5284
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/green_large_right_jaw.stl",
+      "sha256": "75c97829ff07022a3aad13e71071d81893d872ee19b200f541dab77b01e10745",
+      "bytes": 5284
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/gripper_link.STL",
+      "sha256": "6a441cecabcb89e840ba3a3b2567467cac723efd807f10f251bfd3ee713928ab",
+      "bytes": 342434
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/l_in_link.STL",
+      "sha256": "ec13b7c4ce769cf3c6521ad6b039d52b45fb7f8c9595a83b67c9d11a810224b0",
+      "bytes": 13084
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/l_link.STL",
+      "sha256": "196519b292059564c3dc9f62cc2efe50ae4ea425c91cc1d54ecc18c6a2b03db6",
+      "bytes": 24334
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/l_out_link.STL",
+      "sha256": "3db09b7aa1de7a5bde3c49ca0fec168485957ad65756223ec118500918ced86d",
+      "bytes": 80134
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/r_in_link.STL",
+      "sha256": "1a76838849e8aaefa9ba441a61a73decf4dd835a4c6cbd7af02432d7d051d0df",
+      "bytes": 13084
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/r_link.STL",
+      "sha256": "6df08ecd230db46e66655c2d6f272b7af2307ddf16d6e1ff2876d458f4bcae9d",
+      "bytes": 19284
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/r_out_link.STL",
+      "sha256": "d51971e443fc653d0bb2dac8998073d715dc362fb351ae2ba204fe5e9466d71a",
+      "bytes": 80484
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/wheel_left_back_link.stl",
+      "sha256": "f556f00d50f920370254174750529b600f188a6d511c4c68ffc168e5fec7839b",
+      "bytes": 535584
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/wheel_left_front_link.stl",
+      "sha256": "b9d595539ccf63cde543a8efb62d2595116b46ce08e62c36623c3f3b913d2070",
+      "bytes": 531284
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/wheel_right_back_link.stl",
+      "sha256": "0573fe0b0bb88cbbd757111d895f47d002e981a35c44e28b4e7e786bfc0ee231",
+      "bytes": 531384
+    },
+    {
+      "path": "dev/jetmax/work/models/jetmax_composite/meshes/wheel_right_front_link.stl",
+      "sha256": "922ffaf225297e80c4390d7182a5a1309e97dcd8e6200c912956cf6137ba58c3",
+      "bytes": 535584
+    }
+  ],
+  "assumptions": [
+    "All arm/base masses, box inertias, drive efforts and friction are provisional simulation values, not hardware measurements.",
+    "JetAuto base visual is scaled x=.91,y=.70,z=.93; wheel radius changed .049 to .04825 m and wheel joints changed fixed to continuous.",
+    "Ideal holonomic base does not model roller contact, slip or traction.",
+    "JetMax source Link1-7 and Link9 meshes restore passive rods and joint supports. Black servo housings and silver pivot cylinders are inferred visual details.",
+    "JetMax pedestal is a cylinder; the source electronics tray is omitted from this camera-free mobile assembly.",
+    "Absolute upper/forearm angles use exact 1:1 mimic transforms. The two-input Link7 relative angle is represented by a level-frame cascade, without another independent DOF.",
+    "JetMax CAD shoulder z=.085865, radial=.0081353 and upper=.12845 are normalized to SDK .0844,.00814,.1284 m; tiny CAD roll offsets are removed; physical bar lateral offsets are retained.",
+    "Suction visual and vacuum plugin are absent. Upstream commented collision references missing Link8.STL; an inferred rigid wrist bracket connects the forearm and Link9 pivots and replaces its support geometry.",
+    "Green large gripper uses official 88x57x60 mm envelope, 32 mm pivot spacing and 132 mm maximum opening; jaw contact offsets and contour are inferred, not original CAD or measured calibration.",
+    "Green jaws rotate and their pads tilt; no parallel-finger leveling is claimed. Opening is inner-face reference-point separation; corner clearance can be smaller.",
+    "Gripper TCP is fixed at .082 m nominal closed contact depth; actual pad center and contact reference depths vary with opening.",
+    "Official gripper total 136 g including servo is provisionally distributed as palm 86 g and jaws 25 g each; hardware drive capacity is unverified.",
+    "Empty computational frames arm_crank_level_frame and tool_tcp each have simulation-only mass 1 g and 2 mm box inertia to avoid importer fallback mass/inertia.",
+    "Camera, lidar, microphone, screen and unused JetAuto arm are absent.",
+    "No physical grasp, torque capability, trajectory clearance or revised Isaac import result is established by static model generation."
+  ],
+  "license_observations": {
+    "jetmax_description": "package.xml license=TODO; no repository root license found at pinned commit",
+    "jetauto_description": "package.xml license=BSD; no repository root license found at pinned commit",
+    "green_gripper": "Official product photographs are reference material; no original CAD or CAD redistribution license found. New proxy meshes are generated by local code."
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "schema": "ex.action_registry.v1",
+  "prompt_ref": "prompt.md",
+  "resources": [
+    "jetmax.arm_base",
+    "jetmax.arm_shoulder",
+    "jetmax.arm_elbow",
+    "jetmax.gripper"
+  ],
+  "actions": [
+    {
+      "action_id": "jetmax_sim.grasp.v1",
+      "owner_plugin": "jetmax_sim",
+      "layer": "basic",
+      "resources": [
+        "jetmax.arm_base",
+        "jetmax.arm_shoulder",
+        "jetmax.arm_elbow",
+        "jetmax.gripper"
+      ],
+      "ros_adapter": {
+        "kind": "action",
+        "port_id": "grasp",
+        "action_type": "jetmax_sim_interfaces/action/VisualGrasp",
+        "default_endpoint": "/jetmax_sim/visual_grasp"
+      },
+      "preconditions": [
+        "fresh_sim_state"
+      ],
+      "schema_ref": "actions/grasp.json",
+      "units": {
+        "target_class": "class"
+      },
+      "skill_ref": "grasp",
+      "success_policy_ref": "success_policies/grasp.json",
+      "sim_supported": true,
+      "real_enabled_default": false,
+      "tier": "basic"
+    }
+  ]
+}

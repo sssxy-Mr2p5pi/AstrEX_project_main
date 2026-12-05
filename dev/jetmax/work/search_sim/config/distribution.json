@@ -1,0 +1,108 @@
+{
+  "scans": {
+    "065-a_cups": {
+      "category": "cup",
+      "provider": "YCB",
+      "url": "https://ycb-benchmarks.s3.amazonaws.com/data/google/065-a_cups_google_16k.tgz",
+      "license": "YCB object scan; see ycbbenchmarks.com",
+      "archive_sha256": "86fb2b59cf9cc570bc5680d9886eb662f3178675485adaa8fa407d3628ad9e3f"
+    },
+    "065-c_cups": {
+      "category": "cup",
+      "provider": "YCB",
+      "url": "https://ycb-benchmarks.s3.amazonaws.com/data/google/065-c_cups_google_16k.tgz",
+      "license": "YCB object scan; see ycbbenchmarks.com",
+      "archive_sha256": "d0b2d22a95f8d11715aabcd7ed3cfbf57f1569c4162c9df53a2f58de1b2aeaed"
+    },
+    "Germanium_GE132": {
+      "category": "bottle",
+      "provider": "Google Scanned Objects",
+      "url": "https://storage.googleapis.com/kubric-public/assets/GSO/Germanium_GE132.tar.gz",
+      "license": "CC BY-SA 4.0",
+      "archive_sha256": "4715fa78df4d7ebc7bc706fda33b2306f70b11df7ccace858611ac9288704d29"
+    },
+    "Wilton_Pearlized_Sugar_Sprinkles_525_oz_Gold": {
+      "category": "bottle",
+      "provider": "Google Scanned Objects",
+      "url": "https://storage.googleapis.com/kubric-public/assets/GSO/Wilton_Pearlized_Sugar_Sprinkles_525_oz_Gold.tar.gz",
+      "license": "CC BY-SA 4.0",
+      "archive_sha256": "10dacfea3a43c935dff7dd1f81b8b4c59d35754bd2e5ef08ee2cf20f4ddc0093"
+    },
+    "009_gelatin_box": {
+      "category": "carton",
+      "provider": "YCB",
+      "url": "https://ycb-benchmarks.s3.amazonaws.com/data/google/009_gelatin_box_google_16k.tgz",
+      "license": "YCB object scan; see ycbbenchmarks.com",
+      "archive_sha256": "426b76c4a63c7ec719d0c78a9570871c2cdad7671a47b3a831b303740083c5b5"
+    },
+    "Phillips_Caplets_Size_24": {
+      "category": "carton",
+      "provider": "Google Scanned Objects",
+      "url": "https://storage.googleapis.com/kubric-public/assets/GSO/Phillips_Caplets_Size_24.tar.gz",
+      "license": "CC BY-SA 4.0",
+      "archive_sha256": "247b5b3ac966741d8ca6d8ace84ab8f618b74d01935e6a623482afdbeb7c979d"
+    }
+  },
+  "download": {
+    "meshes/Link1.STL": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link1.STL",
+    "meshes/Link2.STL": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link2.STL",
+    "meshes/Link3.STL": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link3.STL",
+    "meshes/Link4.STL": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link4.STL",
+    "meshes/Link5.STL": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link5.STL",
+    "meshes/Link6.STL": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link6.STL",
+    "meshes/Link7.STL": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link7.STL",
+    "meshes/Link9.STL": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link9.STL",
+    "meshes/base_link.stl": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/base_link.stl",
+    "meshes/gripper_link.STL": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/pro/arm/gripper_link.STL",
+    "meshes/l_in_link.STL": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/pro/gripper/l_in_link.STL",
+    "meshes/l_link.STL": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/pro/gripper/l_link.STL",
+    "meshes/l_out_link.STL": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/pro/gripper/l_out_link.STL",
+    "meshes/r_in_link.STL": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/pro/gripper/r_in_link.STL",
+    "meshes/r_link.STL": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/pro/gripper/r_link.STL",
+    "meshes/r_out_link.STL": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/pro/gripper/r_out_link.STL",
+    "meshes/wheel_left_back_link.stl": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/wheel_left_back_link.stl",
+    "meshes/wheel_left_front_link.stl": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/wheel_left_front_link.stl",
+    "meshes/wheel_right_back_link.stl": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/wheel_right_back_link.stl",
+    "meshes/wheel_right_front_link.stl": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/wheel_right_front_link.stl",
+    "mjmodel/meshes/Link1.STL": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link1.STL",
+    "mjmodel/meshes/Link2.STL": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link2.STL",
+    "mjmodel/meshes/Link3.STL": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link3.STL",
+    "mjmodel/meshes/Link4.STL": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link4.STL",
+    "mjmodel/meshes/Link5.STL": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link5.STL",
+    "mjmodel/meshes/Link6.STL": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link6.STL",
+    "mjmodel/meshes/Link7.STL": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link7.STL",
+    "mjmodel/meshes/Link9.STL": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link9.STL",
+    "mjmodel/meshes/base_link.stl": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/base_link.stl",
+    "mjmodel/meshes/wheel_left_back_link.stl": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/wheel_left_back_link.stl",
+    "mjmodel/meshes/wheel_left_front_link.stl": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/wheel_left_front_link.stl",
+    "mjmodel/meshes/wheel_right_back_link.stl": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/wheel_right_back_link.stl",
+    "mjmodel/meshes/wheel_right_front_link.stl": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/wheel_right_front_link.stl"
+  },
+  "archive_members": [
+    "desk/sources.json",
+    "desk/wood.jpg",
+    "meshes/green_large_left_jaw.stl",
+    "meshes/green_large_right_jaw.stl",
+    "mjmodel/jetmax.xml",
+    "mjmodel/meshes/green_large_left_jaw.stl",
+    "mjmodel/meshes/green_large_right_jaw.stl",
+    "mjmodel/robot_profile.json",
+    "office/Germanium_GE132/albedo.png",
+    "office/Germanium_GE132/diffuse.jpg",
+    "office/Germanium_GE132/scan.obj",
+    "office/Germanium_GE132/scan.usdc",
+    "office/Phillips_Caplets_Size_24/albedo.png",
+    "office/Phillips_Caplets_Size_24/diffuse.jpg",
+    "office/Phillips_Caplets_Size_24/scan.obj",
+    "office/Phillips_Caplets_Size_24/scan.usdc",
+    "office/Wilton_Pearlized_Sugar_Sprinkles_525_oz_Gold/albedo.png",
+    "office/Wilton_Pearlized_Sugar_Sprinkles_525_oz_Gold/diffuse.jpg",
+    "office/Wilton_Pearlized_Sugar_Sprinkles_525_oz_Gold/scan.obj",
+    "office/Wilton_Pearlized_Sugar_Sprinkles_525_oz_Gold/scan.usdc",
+    "weights/best.pt",
+    "weights/general-coco.pt",
+    "weights/heads.json",
+    "weights/office-5cls.pt"
+  ],
+  "archive_sha256": "3c5e6f2ab16aa24326220e0002feafab59102ac6c5e322394b62ac4edfd44530"
+}

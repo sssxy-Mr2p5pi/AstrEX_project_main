@@ -30,7 +30,8 @@ class LiveReading:
 
 
 class LiveObservations:
-    def __init__(self, source, clock=time.monotonic_ns):
+    def __init__(self, source, clock=time.monotonic_ns, *, expected_origin="real"):
+        self.expected_origin = expected_origin
         self.source = source
         self.clock = clock
 
@@ -46,7 +47,7 @@ class LiveObservations:
             if camera not in CAMERA_PORTS:
                 raise ObservationUnavailable("unknown_camera")
             port = CAMERA_PORTS[camera][0]
-            if sample.snapshot["sources"][port].get("sensor_origin") != "real":
+            if sample.snapshot["sources"][port].get("sensor_origin") != self.expected_origin:
                 continue
             self.check_source(sample, port)
             meta = sample.snapshot["cameras"][camera]["raw"]
@@ -58,8 +59,8 @@ class LiveObservations:
     def check_source(self, reading, port, floor=0, max_age_ms=None):
         state = reading.snapshot["sources"].get(port, {})
         stamp = reading.receipts.get(port)
-        if state.get("sensor_origin") != "real" or state.get("status") != "ok" or not state.get("source_epoch"):
-            raise ObservationUnavailable("real_source_unavailable:" + port)
+        if state.get("sensor_origin") != self.expected_origin or state.get("status") != "ok" or not state.get("source_epoch"):
+            raise ObservationUnavailable(self.expected_origin + "_source_unavailable:" + port)
         if port in JOINT_PORTS and port != "joint_gripper":
             joint = reading.snapshot.get("joints", {}).get(JOINT_PORTS[port], {})
             feedback = joint.get("estimated_receipt_monotonic_ns")

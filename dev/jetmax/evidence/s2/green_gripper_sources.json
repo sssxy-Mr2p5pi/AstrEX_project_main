@@ -1,0 +1,24 @@
+{
+  "retrieved_at": "2026-10-22T12:10:13.042859+00:00",
+  "status": "USER_SELECTED_GREEN_LARGE_132MM",
+  "sources": [
+    {
+      "url": "https://www.hiwonder.com/products/green-robot-gripper",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/green_large_gripper/official_product.html",
+      "sha256": "dcbef946edf014acd0a07753b5533ac4c6dd8742d9c58d3c9a12eb0a916de428",
+      "bytes": 2095357
+    },
+    {
+      "url": "https://cdn.shopify.com/s/files/1/0084/2799/5187/files/2_fa34bc60-9699-4ca8-a907-a4f55868a5ee.jpg?v=1642415397",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/green_large_gripper/dimensions_2.jpg",
+      "sha256": "b698ef0b4f78e907c2b770d0446ad73e0b316fcdf9d2909baea167f5bef01129",
+      "bytes": 54906
+    },
+    {
+      "url": "https://cdn.shopify.com/s/files/1/0084/2799/5187/files/3_6a953b24-0feb-4275-bcc4-87f3a8a395f1.jpg?v=1642415397",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/green_large_gripper/dimensions_3.jpg",
+      "sha256": "eca3aeeac82c247a48dfc83b021f7fc7d431e73668af41669d96e371a5f33050",
+      "bytes": 61438
+    }
+  ]
+}

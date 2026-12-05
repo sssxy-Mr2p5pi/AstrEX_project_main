@@ -225,6 +225,7 @@ class LocalPluginManager:
         topic_bus: TopicBus,
         environment_manager: Any = None,
         action_dispatcher: Any = None,
+        parent_authorization_ttl_ms: int = 5000,
         capability_catalog: CapabilityCatalog | None = None,
         on_primitive_owner=None,
     ) -> None:
@@ -253,7 +254,7 @@ class LocalPluginManager:
         self._authorization = (
             None if action_dispatcher is None else
             ParentAuthorizationService(action_dispatcher,
-                                       session_provider=self._contract_session))
+                                       session_provider=self._contract_session, ttl_ms=parent_authorization_ttl_ms))
         if environment_manager is not None:
             self._refresh_contract_session()
             subscribe = getattr(event_bus, "subscribe", None)
@@ -799,7 +800,7 @@ class LocalPluginManager:
                 command_contract=self._contract_seams(),
             ),
         )
-        if record.manifest.id in {"jetmax_navigation","jetmax_basic_actions","jetmax_joint"}:
+        if record.manifest.id in getattr(self, "jetmax_owner_ids", {"jetmax_navigation", "jetmax_basic_actions", "jetmax_joint"}):
             context.jetmax_execution = lambda cmd: self.jetmax_owner_context(record.manifest.id,cmd)
         record.ros = context.ros
         factory = getattr(module, "create_plugin", None)

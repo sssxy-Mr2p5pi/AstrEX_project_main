@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "properties": {
+    "target_class": {
+      "type": "string",
+      "enum": [
+        "cup",
+        "bottle",
+        "carton"
+      ]
+    }
+  },
+  "required": [
+    "target_class"
+  ],
+  "additionalProperties": false
+}

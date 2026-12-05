@@ -13,7 +13,6 @@ import time
 
 WORK = Path(__file__).resolve().parents[1]
 CHECKOUT = WORK.parents[2]
-EXPECTED = Path('/home/sssxy/Projects/AstrEX_worktrees/jetmax-ros2-isaac')
 
 
 def write_json(path, value):
@@ -34,8 +33,6 @@ def main():
     parser.add_argument('--rgbd-mount', choices=('rotor', 'chassis'), default='rotor')
     parser.add_argument('--record-views', action='store_true')
     args = parser.parse_args()
-    if CHECKOUT != EXPECTED:
-        raise RuntimeError('Unexpected checkout')
     output = args.output_dir.resolve()
     vision = bool(args.static_vision or args.visual_grasp_spec)
     if args.visual_grasp_spec:

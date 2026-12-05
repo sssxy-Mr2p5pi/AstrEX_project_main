@@ -1,0 +1,136 @@
+{
+  "schema": "jetmax.trial.v1",
+  "status": "FROZEN_BEFORE_PHYSICAL_RUN_NOT_RUN",
+  "object_id": "red_cube",
+  "object_size": [
+    0.03,
+    0.03,
+    0.03
+  ],
+  "object_aliases": [
+    "red_cube",
+    "/World/Task/Object"
+  ],
+  "initial_object_center": [
+    0.255,
+    -0.045,
+    0.165
+  ],
+  "place_center": [
+    0.265,
+    0.075,
+    0.167
+  ],
+  "place_region_size": [
+    0.065,
+    0.065
+  ],
+  "root_height": 0.005,
+  "static_objects": [
+    {
+      "id": "table",
+      "shape": "box",
+      "dimensions": [
+        0.25,
+        0.46,
+        0.15
+      ],
+      "position": [
+        0.33,
+        0.0,
+        0.075
+      ]
+    },
+    {
+      "id": "place_region",
+      "shape": "box",
+      "dimensions": [
+        0.065,
+        0.065,
+        0.002
+      ],
+      "position": [
+        0.265,
+        0.075,
+        0.151
+      ]
+    },
+    {
+      "id": "test_obstacle",
+      "shape": "box",
+      "dimensions": [
+        0.03,
+        0.025,
+        0.05
+      ],
+      "position": [
+        0.24,
+        0.015,
+        0.175
+      ]
+    }
+  ],
+  "tolerances": {
+    "sample_age_s": 0.2,
+    "contact_hold_s": 0.12,
+    "lift_min_m": 0.04,
+    "lift_hold_s": 0.5,
+    "relative_slip_max_m": 0.02,
+    "placement_z_error_m": 0.008,
+    "placement_speed_m_s": 0.02,
+    "release_hold_s": 0.5,
+    "release_width_min_m": 0.035,
+    "base_axis_excursion_min_m": 0.02,
+    "base_yaw_excursion_min_rad": 0.06,
+    "base_return_position_m": 0.012,
+    "base_return_yaw_rad": 0.04
+  },
+  "gripper_open_m": 0.04,
+  "gripper_close_m": 0.0,
+  "gripper_effort_nm": 0.3,
+  "lift_m": 0.06,
+  "place_overhead_tcp_z": 0.22,
+  "base_segments": [
+    {
+      "vx": -0.02,
+      "vy": 0.0,
+      "wz": 0.0,
+      "duration": 1.5
+    },
+    {
+      "vx": 0.02,
+      "vy": 0.0,
+      "wz": 0.0,
+      "duration": 1.5
+    },
+    {
+      "vx": 0.0,
+      "vy": 0.02,
+      "wz": 0.0,
+      "duration": 1.5
+    },
+    {
+      "vx": 0.0,
+      "vy": -0.02,
+      "wz": 0.0,
+      "duration": 1.5
+    },
+    {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": 0.1,
+      "duration": 1.0
+    },
+    {
+      "vx": 0.0,
+      "vy": 0.0,
+      "wz": -0.1,
+      "duration": 1.0
+    }
+  ],
+  "assumptions": [
+    "Static scene only; root height .005m and arm mount .15m.",
+    "Planning attachments never alter physical object state.",
+    "Timeout or absent two-finger contact is failure. Controller success is not physical task success."
+  ]
+}

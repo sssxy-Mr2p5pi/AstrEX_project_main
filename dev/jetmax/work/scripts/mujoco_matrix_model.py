@@ -9,7 +9,7 @@ import xml.etree.ElementTree as ET
 import cv2
 import mujoco
 import numpy as np
-from jetmax_mujoco.env import ASSETS
+ASSETS = Path(__file__).resolve().parents[1] / 'search_sim/assets/mjmodel'
 
 
 def numbers(values):

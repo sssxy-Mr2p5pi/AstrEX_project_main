@@ -1,0 +1,341 @@
+{
+  "downloaded_at": "2026-10-22T11:49:35.571000+00:00",
+  "assets": [
+    {
+      "repository": "JetMaxRoboticArm/jetmax_gazebo",
+      "commit": "6af53956777483841928a01e7a267b6e2bcbf0b9",
+      "source_path": "jetmax_description/meshes/Base.STL",
+      "url": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Base.STL",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetmax/jetmax_description/meshes/Base.STL",
+      "sha256": "db8b64b745df634e2e25306c7596ba1acb1d3503ae895e6425d3b080cced8bea",
+      "bytes": 1095384,
+      "github_blob_sha": "dbbac9db3e8a5dfdab3f46381e85e3623e239923"
+    },
+    {
+      "repository": "JetMaxRoboticArm/jetmax_gazebo",
+      "commit": "6af53956777483841928a01e7a267b6e2bcbf0b9",
+      "source_path": "jetmax_description/meshes/Link1.STL",
+      "url": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link1.STL",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetmax/jetmax_description/meshes/Link1.STL",
+      "sha256": "2f97777030769e9cf7572a78bae5f48a51bc5850cde0faf77323af6d33b1c0a5",
+      "bytes": 751784,
+      "github_blob_sha": "23ceec1241bedba2757b887074b404b4fea339af"
+    },
+    {
+      "repository": "JetMaxRoboticArm/jetmax_gazebo",
+      "commit": "6af53956777483841928a01e7a267b6e2bcbf0b9",
+      "source_path": "jetmax_description/meshes/Link2.STL",
+      "url": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link2.STL",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetmax/jetmax_description/meshes/Link2.STL",
+      "sha256": "de94891310ad63851fe3c9207b6a32fd36b8d6cce73d1cc832f90453400c8826",
+      "bytes": 179384,
+      "github_blob_sha": "d6faebf0190bea8ce01c2571df704cdd953475ec"
+    },
+    {
+      "repository": "JetMaxRoboticArm/jetmax_gazebo",
+      "commit": "6af53956777483841928a01e7a267b6e2bcbf0b9",
+      "source_path": "jetmax_description/meshes/Link3.STL",
+      "url": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link3.STL",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetmax/jetmax_description/meshes/Link3.STL",
+      "sha256": "454972e15228f3830ec8cd54b376403d2a7c7303ca08591e61b527c11ba6a35a",
+      "bytes": 130184,
+      "github_blob_sha": "9da5e04f998110414354251c8d72cc19fce018a8"
+    },
+    {
+      "repository": "JetMaxRoboticArm/jetmax_gazebo",
+      "commit": "6af53956777483841928a01e7a267b6e2bcbf0b9",
+      "source_path": "jetmax_description/meshes/Link4.STL",
+      "url": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link4.STL",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetmax/jetmax_description/meshes/Link4.STL",
+      "sha256": "f2be6cc6b8d5acf63c88428c37cd8ddfe86f94aaf4e54352141ee91f6f55cbfd",
+      "bytes": 29184,
+      "github_blob_sha": "2e0c516741959dd7ae81c0420ab106599b4a5b50"
+    },
+    {
+      "repository": "JetMaxRoboticArm/jetmax_gazebo",
+      "commit": "6af53956777483841928a01e7a267b6e2bcbf0b9",
+      "source_path": "jetmax_description/meshes/Link5.STL",
+      "url": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link5.STL",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetmax/jetmax_description/meshes/Link5.STL",
+      "sha256": "ae9d22473edae6e44eb11bafdc26b6508319b1b12b217494db15fa449d96d248",
+      "bytes": 24684,
+      "github_blob_sha": "4f992cacb8b13a8edbab856edbc205e46dcf68c4"
+    },
+    {
+      "repository": "JetMaxRoboticArm/jetmax_gazebo",
+      "commit": "6af53956777483841928a01e7a267b6e2bcbf0b9",
+      "source_path": "jetmax_description/meshes/Link6.STL",
+      "url": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link6.STL",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetmax/jetmax_description/meshes/Link6.STL",
+      "sha256": "9b9a751a1a48a329bd13179e4154abbf8c66835e64778549ca11644cb8a38b3e",
+      "bytes": 43984,
+      "github_blob_sha": "15c5023418186a948d5fa3c89c39a2dcb4b59470"
+    },
+    {
+      "repository": "JetMaxRoboticArm/jetmax_gazebo",
+      "commit": "6af53956777483841928a01e7a267b6e2bcbf0b9",
+      "source_path": "jetmax_description/meshes/Link7.STL",
+      "url": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link7.STL",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetmax/jetmax_description/meshes/Link7.STL",
+      "sha256": "33e110630f62fe12550fa13ca1e40edc31158e5bc79f432c6bae417608a8b4b1",
+      "bytes": 22684,
+      "github_blob_sha": "63e44ed5def44db36f11165706d3f2be8c75d30a"
+    },
+    {
+      "repository": "JetMaxRoboticArm/jetmax_gazebo",
+      "commit": "6af53956777483841928a01e7a267b6e2bcbf0b9",
+      "source_path": "jetmax_description/meshes/Link9.STL",
+      "url": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/meshes/Link9.STL",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetmax/jetmax_description/meshes/Link9.STL",
+      "sha256": "4747f7d846f9cc0121e6e5476aad7e30b2b11656f3751f97fa4260eefb098d7a",
+      "bytes": 34884,
+      "github_blob_sha": "cfa8860c1aa450bb5ae47df86708bc0dd7197221"
+    },
+    {
+      "repository": "JetMaxRoboticArm/jetmax_gazebo",
+      "commit": "6af53956777483841928a01e7a267b6e2bcbf0b9",
+      "source_path": "jetmax_description/package.xml",
+      "url": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/package.xml",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetmax/jetmax_description/package.xml",
+      "sha256": "b0c0fa5508f887506250f59c1943b22ecfdfb180f3830e7e344800c496d362cd",
+      "bytes": 1478,
+      "github_blob_sha": "82dfa4970704895505478c1fb52abf47a4e1630f"
+    },
+    {
+      "repository": "JetMaxRoboticArm/jetmax_gazebo",
+      "commit": "6af53956777483841928a01e7a267b6e2bcbf0b9",
+      "source_path": "jetmax_description/urdf/jetmax.xacro",
+      "url": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/urdf/jetmax.xacro",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetmax/jetmax_description/urdf/jetmax.xacro",
+      "sha256": "f336ace41a957638cc5f0fe1f77d01996a214796ee5c5faaa0d675a6c940654c",
+      "bytes": 9634,
+      "github_blob_sha": "e83ab647beb0ba050c45311ca26061544b8b7225"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/meshes/base_link.stl",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/base_link.stl",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/meshes/base_link.stl",
+      "sha256": "85bcb6785925463d91c3baa4506e7b7d33d30c4c0b916605fc5ce4cab1d0cf9a",
+      "bytes": 485884,
+      "github_blob_sha": "df50c486656534fd2ec04e9d85ce4b99f503d01a"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/meshes/base_link_collision.stl",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/base_link_collision.stl",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/meshes/base_link_collision.stl",
+      "sha256": "48f23e0d83193edf165ed20cda7162663ef0a100bb9dbf0577360ecfac92452c",
+      "bytes": 11684,
+      "github_blob_sha": "f5698b17ce27f88a86573d6941b78405b1f320b4"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/meshes/pro/arm/gripper_link.STL",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/pro/arm/gripper_link.STL",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/meshes/pro/arm/gripper_link.STL",
+      "sha256": "6a441cecabcb89e840ba3a3b2567467cac723efd807f10f251bfd3ee713928ab",
+      "bytes": 342434,
+      "github_blob_sha": "6eb2341c17c15a62493fe4699cf2ecd71c8abd79"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/meshes/pro/arm/gripper_link_collision.stl",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/pro/arm/gripper_link_collision.stl",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/meshes/pro/arm/gripper_link_collision.stl",
+      "sha256": "5d8c8714db1ce14df4081c5bbe60fcd0024086874a44a4903eb6877f0039f62f",
+      "bytes": 34234,
+      "github_blob_sha": "3ce3db93461311ee152bb6bc92d909054b5248ce"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/meshes/pro/gripper/l_in_link.STL",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/pro/gripper/l_in_link.STL",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/meshes/pro/gripper/l_in_link.STL",
+      "sha256": "ec13b7c4ce769cf3c6521ad6b039d52b45fb7f8c9595a83b67c9d11a810224b0",
+      "bytes": 13084,
+      "github_blob_sha": "dd952a5775b61640f913dc53ba9e1a26f55c91ab"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/meshes/pro/gripper/l_link.STL",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/pro/gripper/l_link.STL",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/meshes/pro/gripper/l_link.STL",
+      "sha256": "196519b292059564c3dc9f62cc2efe50ae4ea425c91cc1d54ecc18c6a2b03db6",
+      "bytes": 24334,
+      "github_blob_sha": "8a3d7be20b71872dcb8defe7eb85c18fba4d9601"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/meshes/pro/gripper/l_out_link.STL",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/pro/gripper/l_out_link.STL",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/meshes/pro/gripper/l_out_link.STL",
+      "sha256": "3db09b7aa1de7a5bde3c49ca0fec168485957ad65756223ec118500918ced86d",
+      "bytes": 80134,
+      "github_blob_sha": "5de1e5465f6e2170538773e2c9dfb17a7dd90f42"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/meshes/pro/gripper/r_in_link.STL",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/pro/gripper/r_in_link.STL",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/meshes/pro/gripper/r_in_link.STL",
+      "sha256": "1a76838849e8aaefa9ba441a61a73decf4dd835a4c6cbd7af02432d7d051d0df",
+      "bytes": 13084,
+      "github_blob_sha": "c4f96b49463e69e8292f01aa163683ef34223832"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/meshes/pro/gripper/r_link.STL",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/pro/gripper/r_link.STL",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/meshes/pro/gripper/r_link.STL",
+      "sha256": "6df08ecd230db46e66655c2d6f272b7af2307ddf16d6e1ff2876d458f4bcae9d",
+      "bytes": 19284,
+      "github_blob_sha": "ff7c7fb6efd8758a77a3089506098dffbf83afde"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/meshes/pro/gripper/r_out_link.STL",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/pro/gripper/r_out_link.STL",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/meshes/pro/gripper/r_out_link.STL",
+      "sha256": "d51971e443fc653d0bb2dac8998073d715dc362fb351ae2ba204fe5e9466d71a",
+      "bytes": 80484,
+      "github_blob_sha": "3f274ab022608107ae9058bad4bdd2c655058483"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/meshes/wheel_left_back_link.stl",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/wheel_left_back_link.stl",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/meshes/wheel_left_back_link.stl",
+      "sha256": "f556f00d50f920370254174750529b600f188a6d511c4c68ffc168e5fec7839b",
+      "bytes": 535584,
+      "github_blob_sha": "140a6b804b68936d052dd170cc6f51fe3554e9ad"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/meshes/wheel_left_front_link.stl",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/wheel_left_front_link.stl",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/meshes/wheel_left_front_link.stl",
+      "sha256": "b9d595539ccf63cde543a8efb62d2595116b46ce08e62c36623c3f3b913d2070",
+      "bytes": 531284,
+      "github_blob_sha": "630c26845123cc23102b3e2997fab6426407d8d2"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/meshes/wheel_right_back_link.stl",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/wheel_right_back_link.stl",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/meshes/wheel_right_back_link.stl",
+      "sha256": "0573fe0b0bb88cbbd757111d895f47d002e981a35c44e28b4e7e786bfc0ee231",
+      "bytes": 531384,
+      "github_blob_sha": "b2bc6ab3c1ca96d5378f054112017c907e9e0f3d"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/meshes/wheel_right_front_link.stl",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/meshes/wheel_right_front_link.stl",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/meshes/wheel_right_front_link.stl",
+      "sha256": "922ffaf225297e80c4390d7182a5a1309e97dcd8e6200c912956cf6137ba58c3",
+      "bytes": 535584,
+      "github_blob_sha": "ab982a0dc7ac9741757f7000ce975800ef7e0c35"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/package.xml",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/package.xml",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/package.xml",
+      "sha256": "c6eb0ae9268c09c4f5c00d7f4c3e301014e1a126b9f75b28bdab3edd4684a097",
+      "bytes": 637,
+      "github_blob_sha": "5ee3e2cac0a2fe622d7719b38c8c1e2ecdc3831e"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/urdf/inertial_matrix.xacro",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/urdf/inertial_matrix.xacro",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/urdf/inertial_matrix.xacro",
+      "sha256": "b8064a2f9186b22dc6e0f784664beacea683dcdd87e63b00ef07071ae3cdb773",
+      "bytes": 1079,
+      "github_blob_sha": "ab14311384028df5a0b6f2524bd03829a98f037a"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/urdf/jetauto_car.urdf.xacro",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/urdf/jetauto_car.urdf.xacro",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/urdf/jetauto_car.urdf.xacro",
+      "sha256": "089b593f59cce104773cba30065da0a90c16e19eb5b6cc9c775b9770e2bd2096",
+      "bytes": 9158,
+      "github_blob_sha": "2037a051ecf887a0d9922f2071bf16d072be55c1"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/urdf/pro/gripper.urdf.xacro",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/urdf/pro/gripper.urdf.xacro",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/urdf/pro/gripper.urdf.xacro",
+      "sha256": "64201eed720e24d5f00c0e69cb005d4846b4d4aec321d30d47c22abe0fed3792",
+      "bytes": 8223,
+      "github_blob_sha": "1a80c54b82a84c26de197ac7467ee8e3a6bffc2a"
+    },
+    {
+      "repository": "Hiwonder/JetAuto",
+      "commit": "569b77d3ed5ae4a581cdd8e341f29eb8476284da",
+      "source_path": "src/jetauto_simulations/jetauto_description/urdf/pro/jetauto_arm.urdf.xacro",
+      "url": "https://raw.githubusercontent.com/Hiwonder/JetAuto/569b77d3ed5ae4a581cdd8e341f29eb8476284da/src/jetauto_simulations/jetauto_description/urdf/pro/jetauto_arm.urdf.xacro",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetauto/src/jetauto_simulations/jetauto_description/urdf/pro/jetauto_arm.urdf.xacro",
+      "sha256": "d848e253a6c15fcc5891e1e55186ac2fa58de4d640449e3f04d4b6afd5e9d7d8",
+      "bytes": 10160,
+      "github_blob_sha": "c02db7d52d0965f37d27a01719e49638565a3733"
+    },
+    {
+      "repository": "JetMaxRoboticArm/jetmax_gazebo",
+      "commit": "6af53956777483841928a01e7a267b6e2bcbf0b9",
+      "source_path": "jetmax_description/urdf/jetmax_joints.xml",
+      "url": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_description/urdf/jetmax_joints.xml",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetmax/jetmax_description/urdf/jetmax_joints.xml",
+      "sha256": "9fb0b9b2d4b1bb656627a50a01375c0c1ca5667f7d161a0cc4efc22215978486",
+      "bytes": 2909
+    },
+    {
+      "repository": "JetMaxRoboticArm/jetmax_gazebo",
+      "commit": "6af53956777483841928a01e7a267b6e2bcbf0b9",
+      "source_path": "jetmax_control/scripts/jetmax_kinematics.py",
+      "url": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_control/scripts/jetmax_kinematics.py",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetmax/jetmax_control/scripts/jetmax_kinematics.py",
+      "sha256": "59f21eff6bc577ba920423870a6d0a35c75846d829f0c073cf0fc2b8aed6e189",
+      "bytes": 2887
+    },
+    {
+      "repository": "JetMaxRoboticArm/jetmax_gazebo",
+      "commit": "6af53956777483841928a01e7a267b6e2bcbf0b9",
+      "source_path": "jetmax_control/scripts/jetmax_fk.py",
+      "url": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/jetmax_control/scripts/jetmax_fk.py",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetmax/jetmax_control/scripts/jetmax_fk.py",
+      "sha256": "9c63844ed6909c725b5ccbeea48e0f995b15b255a01deaf9877da53cbceb8160",
+      "bytes": 1368
+    },
+    {
+      "repository": "JetMaxRoboticArm/jetmax_gazebo",
+      "commit": "6af53956777483841928a01e7a267b6e2bcbf0b9",
+      "source_path": "README.md",
+      "url": "https://raw.githubusercontent.com/JetMaxRoboticArm/jetmax_gazebo/6af53956777483841928a01e7a267b6e2bcbf0b9/README.md",
+      "path": "dev/jetmax/work/models/jetmax_composite/sources/jetmax/README.md",
+      "sha256": "96c8ad9538ccddb038e6554e52bad997556ccf90358030333d9a6a8b5ebbb9f9",
+      "bytes": 569
+    }
+  ]
+}

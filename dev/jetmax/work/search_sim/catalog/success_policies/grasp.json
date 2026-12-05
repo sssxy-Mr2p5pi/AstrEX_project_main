@@ -1,0 +1,12 @@
+{
+  "group": "A",
+  "missing_evidence": "unknown",
+  "required_evidence": [
+    "bilateral_contact",
+    "lift",
+    "release"
+  ],
+  "profile_refs": [
+    "grasp_thresholds"
+  ]
+}

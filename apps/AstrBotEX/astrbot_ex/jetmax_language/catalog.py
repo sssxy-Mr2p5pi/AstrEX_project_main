@@ -39,11 +39,11 @@ def _valid_range(bounds, spec):
     return True
 
 
-def _profile_blockers(entry, profile, group):
+def _profile_blockers(entry, profile, group, expected_origin="real"):
     if not profile:
         return ["profile_unavailable"]
     reasons = []
-    if profile.get("sensor_origin") != "real":
+    if profile.get("sensor_origin") != expected_origin:
         reasons.append("profile_sensor_origin_unavailable")
     if entry["owner_plugin"] == "jetmax_basic_actions" and profile.get("vision_annotations_ready") is not True:
         reasons.append("vision_annotations_pending")
@@ -216,7 +216,7 @@ class FrozenCatalog:
         return {"skill_ref": skill_ref, "catalog_version": catalog_version, **skill}
 
     def project(self, binding, group, *, execution_gate=False, profile_ready=False, runtime=None,
-                capabilities=None):
+                capabilities=None, expected_origin="real"):
         """Project trusted ConnectionManager identity, EX capabilities and per-action port evidence.
 
         capabilities is a CapabilityCatalog.snapshot(); runtime maps action IDs to
@@ -235,7 +235,7 @@ class FrozenCatalog:
             raise ValueError("invalid runtime proof")
         actions = []
         for action_id, entry in content["actions"].items():
-            profile_blockers = (_profile_blockers(entry, content["profile"], group) if profile_ready
+            profile_blockers = (_profile_blockers(entry, content["profile"], group, expected_origin) if profile_ready
                                 else ["profile_unavailable"])
             status = _readiness(entry, runtime.get(action_id, {}), caps.get(entry["owner_plugin"]),
                                 execution_gate, profile_blockers)

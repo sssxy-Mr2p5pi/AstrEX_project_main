@@ -191,8 +191,9 @@ class ExecutionAdapter:
             backend = self.runtime.decision.backend
             if not hasattr(backend,"epoch"):
                 raise ValueError("model_backend_unavailable")
-            work = JetMaxStep.capture(catalog,backend,self.runtime.observations,group)
-            result = work.bind(text)
+            step_type = getattr(self.runtime, "step_type", JetMaxStep)
+            work = step_type.capture(catalog,backend,self.runtime.observations,group)
+            result = self.runtime.bind_step(work, text) if hasattr(self.runtime, "bind_step") else work.bind(text)
             with self.lock:
                 if self.closed or execution not in self.active:
                     return
@@ -373,9 +374,10 @@ class ExecutionAdapter:
                 self.update(execution,"assessed",assessment=dict(verdict,terminal_event_id=physical["event_id"]))
 
 
-def install(server, data_root):
-    runtime = Runtime(server,data_root)
+def install(server, data_root, *, runtime_factory=None):
+    runtime = (runtime_factory or Runtime)(server, data_root)
     adapter = ExecutionAdapter(data_root/"execution",server.connections.control_trusted_context,runtime)
+    server.local_plugins.jetmax_owner_ids = getattr(runtime, "owner_ids", {"jetmax_navigation", "jetmax_basic_actions", "jetmax_joint"})
     server.local_plugins.jetmax_owner_context = adapter.owner_context
     server.connections.set_jetmax_handler(adapter.handle)
     return adapter

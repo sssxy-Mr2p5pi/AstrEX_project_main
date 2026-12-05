@@ -100,6 +100,8 @@ class VisualGrasp(GatewayClient):
             self.evidence['pressure_events']=value.get('pressure_events',[])
 
     def pressure_guard(self, reserve=0.):
+        if not self.recovering and getattr(self, 'external_cancel_path', None) and self.external_cancel_path.exists():
+            raise GraspRejected('TRIAL_CANCEL')
         if self.strategy and not self.recovering and self.pressure_deadline is not None:
             if time.monotonic()+reserve>=self.pressure_deadline:
                 raise GraspRejected('GRIPPER_HOLD_TIMEOUT')
@@ -361,11 +363,11 @@ class VisualGrasp(GatewayClient):
             if hashlib.sha256(weights.read_bytes()).hexdigest()!=report['candidate_sha256']:
                 raise GraspRejected('CONTOUR_WEIGHT_HASH_MISMATCH')
             if report['route_general']=='original':
-                general_weights=Path(report.get('general_checkpoint') or os.environ.get('JETMAX_COCO_WEIGHTS','/home/sssxy/Projects/AstrbotEX/plugins/vision/yolo/models/yolov8n-seg.pt'))
+                general_weights=self.work / report['general_checkpoint']
                 if hashlib.sha256(general_weights.read_bytes()).hexdigest()!=report['original_sha256']:
                     raise GraspRejected('GENERAL_WEIGHT_HASH_MISMATCH')
             if report.get('route_gripper')=='dedicated_7cls':
-                gripper_weights=Path(report['gripper_checkpoint'])
+                gripper_weights=self.work / report['gripper_checkpoint']
                 if not gripper_weights.is_file() or hashlib.sha256(gripper_weights.read_bytes()).hexdigest()!=report['gripper_sha256']:
                     raise GraspRejected('GRIPPER_WEIGHT_HASH_MISMATCH')
         try:
@@ -388,8 +390,7 @@ class VisualGrasp(GatewayClient):
             self.qwen=None
             self.evidence['models']['qwen']={'mode':'off'}
             return
-        self.qwen=SiliconFlowQwen(key_file=os.environ.get('JETMAX_QWEN_KEY_FILE',
-            '/home/sssxy/Projects/JetMax_Control_Worktree/experiments/private/siliconflow.key'))
+        self.qwen=SiliconFlowQwen(key_file=os.environ['JETMAX_QWEN_KEY_FILE'])
         self.evidence['models']['qwen']={'model':self.qwen.model,'mode':self.strategy.get('qwen_verify_mode','gray_zone')}
 
     def selected_target(self,packet):
@@ -473,6 +474,9 @@ class VisualGrasp(GatewayClient):
         packet=self.capture('base')
         obj=estimate_object_obb_rgbd(packet,self.task['shape'],self.task.get('table_m',.145),
                                     target_mask=self.target_mask(packet))
+        if (phase == 'coarse' and self.task.get('require_requested_class')
+                and self.evidence['target_masks'][-1].get('reason') != 'detected'):
+            raise GraspRejected('REQUESTED_CLASS_NOT_CONFIRMED')
         self.object=obj
         return packet,obj,self.heading(phase,obj,planned_xy=obj['center_xy'])
 
@@ -939,6 +943,7 @@ def main():
     task=json.loads((args.run/'controller.json').read_text())
     rclpy.init()
     node=VisualGrasp(work,args.run,task)
+    node.external_cancel_path = args.run/'cancel-requested'
     outcome='SIMULATOR_INTERRUPTED'
     try:
         node.execute_trial()

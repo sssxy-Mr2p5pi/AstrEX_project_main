@@ -1380,7 +1380,7 @@ def _build_step_input(decision_service: DecisionService, connections: Connection
 
 
 def build_server(host: str, port: int, tick_hz: float, *,
-                 management_settings: ManagementSettings | None = None) -> AstrBotEXHTTPServer:
+                 management_settings: ManagementSettings | None = None, jetmax_runtime_factory=None) -> AstrBotEXHTTPServer:
     settings = ManagementSettings() if management_settings is None else management_settings
     if not isinstance(settings, ManagementSettings):
         raise ManagementError("invalid_management_settings", 500)
@@ -1519,7 +1519,10 @@ def build_server(host: str, port: int, tick_hz: float, *,
             action_dispatcher=dispatcher,
             capability_catalog=catalog,
             on_primitive_owner=decision_service.set_primitive_owner,
+            parent_authorization_ttl_ms=getattr(jetmax_runtime_factory, "goal_lease_ms", 5000),
         )
+        if jetmax_runtime_factory is not None and hasattr(jetmax_runtime_factory, "owner_ids"):
+            server.local_plugins.jetmax_owner_ids = jetmax_runtime_factory.owner_ids
         server.local_plugins.discover()
         server.local_plugins.load_enabled()
         action_service.update_versions()
@@ -1533,7 +1536,7 @@ def build_server(host: str, port: int, tick_hz: float, *,
         )
         decision_management.action_prompts.legacy = server.bridge
         from astrbot_ex.jetmax_control_wiring import install as install_jetmax
-        server.jetmax = install_jetmax(server, data_root)
+        server.jetmax = install_jetmax(server, data_root, runtime_factory=jetmax_runtime_factory)
 
     except BaseException:
         server.server_close()

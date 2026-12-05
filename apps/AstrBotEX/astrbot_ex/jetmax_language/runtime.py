@@ -40,6 +40,9 @@ class BoundStep:
 
 
 class Runtime:
+    goal_lease_ms = 60000
+    sensor_origin = "real"
+
     def __init__(self, server, data_root):
         self.server = server
         self.data_root = Path(data_root)
@@ -88,7 +91,7 @@ class Runtime:
         journal_ready = not (health.blocked or health.faulted or health.closed)
         gate = journal_ready and self.decision.mode == "execute" and self.server.action_service.control_mode == "decision"
         result = catalog.project(identity, catalog.profile.get("group", "C"), execution_gate=gate,
-                                 profile_ready=True, runtime=facts, capabilities=capabilities)
+                                 profile_ready=True, runtime=facts, capabilities=capabilities, expected_origin=self.sensor_origin)
         for entry in result["actions"]:
             if not journal_ready:
                 entry["readiness"]["blocked_reasons"].append("segment_journal_unavailable")
@@ -105,7 +108,7 @@ class Runtime:
         raw = dict(schema_version=1, request_id=execution, ex_session=session, task_id=execution,
                    step_id=step, goal_id=goal_id, goal_text_en="Execute this validated JetMax step once.",
                    allowed_actions=[binding["action_id"]], parameters={binding["action_id"]:binding["params"]},
-                   completion={"required_success_actions":[binding["action_id"]]}, lease_ms=60000)
+                   completion={"required_success_actions":[binding["action_id"]]}, lease_ms=self.goal_lease_ms)
         return self.decision.start_jetmax_step(pipeline, raw)
 
     def dispatch_failure(self, execution):

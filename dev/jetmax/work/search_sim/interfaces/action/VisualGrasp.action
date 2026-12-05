@@ -1,0 +1,11 @@
+string target_class
+string command_id
+string engine_session
+---
+string command_id
+string engine_session
+string outcome
+string evidence_json
+bool stopped
+---
+string phase

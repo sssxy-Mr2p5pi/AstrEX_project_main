@@ -12,7 +12,8 @@ os.environ.setdefault("MUJOCO_GL","egl")
 
 import mujoco
 import numpy as np
-from jetmax_mujoco.camera import CameraRig
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'search_sim/mujoco_support'))
+from camera import CameraRig
 from mujoco_matrix_model import ASSETS, Physics, digest
 
 

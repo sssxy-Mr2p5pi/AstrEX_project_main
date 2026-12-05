@@ -9,6 +9,12 @@ PARENT = 'tool_yaw'
 
 def fixed_urdf(source):
     tree = ET.parse(source).getroot()
+    work = Path(__file__).resolve().parents[1]
+    for mesh in tree.iter('mesh'):
+        filename = mesh.get('filename', '')
+        if filename.startswith(('file://', '/')):
+            asset = work / 'models/jetmax_composite/meshes' / Path(filename).name
+            mesh.set('filename', asset.absolute().as_uri() if filename.startswith('file://') else str(asset.absolute()))
     joint = tree.find(f"joint[@name='{PARENT}']")
     fixed = joint is None
     if fixed:

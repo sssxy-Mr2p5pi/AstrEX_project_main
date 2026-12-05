@@ -1,0 +1,84 @@
+{
+  "id": "jetmax_sim",
+  "name": "JetMax fixed-wrist simulator",
+  "version": "0.1.0",
+  "entry": "main.py",
+  "enabled_default": false,
+  "provides": [
+    "action_owner"
+  ],
+  "action_api_version": 2,
+  "actions": [
+    {
+      "action_id": "jetmax_sim.grasp.v1",
+      "description": "Fixed-wrist simulated grasp, lift, return and release",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "target_class": {
+            "type": "string",
+            "enum": [
+              "cup",
+              "bottle",
+              "carton"
+            ]
+          }
+        },
+        "required": [
+          "target_class"
+        ],
+        "additionalProperties": false
+      },
+      "resources": [
+        "jetmax.arm_base",
+        "jetmax.arm_shoulder",
+        "jetmax.arm_elbow",
+        "jetmax.gripper"
+      ],
+      "operations": [
+        "start",
+        "cancel"
+      ],
+      "requires_runtime_state": [],
+      "requires_observations": [],
+      "danger": "high",
+      "max_duration_ms": 300000,
+      "cancel_timeout_ms": 20000
+    }
+  ],
+  "ros2": {
+    "ports": [
+      {
+        "id": "grasp",
+        "direction": "action",
+        "message_types": [
+          "jetmax_sim_interfaces/action/VisualGrasp"
+        ],
+        "default_topic": "/jetmax_sim/visual_grasp",
+        "execution_lane": "control",
+        "requires_runtime_running": true,
+        "qos_preset": "reliable_volatile",
+        "queue": {
+          "capacity": 1,
+          "overflow": "reject_new",
+          "max_age_ms": 200,
+          "max_message_bytes": 32768,
+          "max_bytes": 32768
+        },
+        "controlled": {
+          "enabled": true,
+          "actions": {
+            "jetmax_sim.grasp.v1": [
+              "jetmax.arm_base",
+              "jetmax.arm_shoulder",
+              "jetmax.arm_elbow",
+              "jetmax.gripper"
+            ]
+          }
+        }
+      }
+    ],
+    "schema_version": 1
+  },
+  "observation_guide": "guide.md"
+}
