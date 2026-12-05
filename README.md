@@ -31,6 +31,10 @@ Implementation layout: the entry wrappers live in `scripts/`, their private help
 `scripts/lib/`, the Isaac scene/OmniGraph/physics code in `sim/scripts/`, and the
 regression tests in `tests/isaac/`.
 
+## JetMax grasp simulation
+
+Run a fixed-wrist grasp through the A.E.B. client and AstrBotEX on Isaac or MuJoCo. [Setup and fake frontend](dev/jetmax/work/search_sim/README.md)
+
 ## External data
 
 Large data and generated output are outside this repository:
