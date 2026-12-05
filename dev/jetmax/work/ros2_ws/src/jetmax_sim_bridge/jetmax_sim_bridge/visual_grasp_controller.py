@@ -411,10 +411,14 @@ class VisualGrasp(GatewayClient):
         start=time.monotonic()
         candidates=self.detector.candidates(packet['rgb'],label) if self.detector else []
         inferred=time.monotonic()
+        requested_label = packet.get('requested_label')
+        observed_labels = sorted({candidate['label'] for candidate in candidates})
+        if requested_label is not None:
+            candidates = [candidate for candidate in candidates if candidate['label'] == requested_label]
         table=next((f for f in self.fixtures if f['id']=='table'),None)
         selected,rows=select_candidates(packet,candidates,table,self.object)
         fallback_used=False
-        if packet['camera']=='base' and selected is None and not candidates and table is not None:
+        if requested_label is None and packet['camera']=='base' and selected is None and not candidates and table is not None:
             excl=green_gripper_mask(packet['rgb']).copy()
             if self.detector is not None:
                 for gc in self.detector.candidates(packet['rgb'],'cup',target_classes=['gripper_left','gripper_right']):
@@ -429,6 +433,10 @@ class VisualGrasp(GatewayClient):
                 fallback_used=True
         eligible=sum(r['eligible'] for r in rows)
         diag=dict(self.detector.last if self.detector else {'reason':'missing_detector'})
+        if requested_label is not None:
+            diag.update(requested_label=requested_label, observed_labels=observed_labels)
+            if not candidates:
+                diag['reason']='requested_class_not_confirmed'
         if fallback_used:
             diag['reason']='depth_foreground_fallback'
             diag['depth_fallback']=True
@@ -472,11 +480,17 @@ class VisualGrasp(GatewayClient):
 
     def base_observation(self,phase):
         packet=self.capture('base')
+        if phase == 'coarse' and self.task.get('require_requested_class'):
+            # Confirm identity on acquisition. Close-range contour tracking uses the original policy.
+            packet['requested_label'] = {'cup': 'office_cup', 'bottle': 'office_bottle',
+                                         'carton': 'small_carton'}[self.strategy['target_class']]
+            selected, diagnostic = self.selected_target(packet)
+            if selected is None:
+                if diagnostic['reason'] == 'ambiguous_detections':
+                    raise GraspRejected('PRELIFT_TARGET_NOT_VISIBLE', diagnostic=diagnostic)
+                raise GraspRejected('REQUESTED_CLASS_NOT_CONFIRMED', diagnostic=diagnostic)
         obj=estimate_object_obb_rgbd(packet,self.task['shape'],self.task.get('table_m',.145),
                                     target_mask=self.target_mask(packet))
-        if (phase == 'coarse' and self.task.get('require_requested_class')
-                and self.evidence['target_masks'][-1].get('reason') != 'detected'):
-            raise GraspRejected('REQUESTED_CLASS_NOT_CONFIRMED')
         self.object=obj
         return packet,obj,self.heading(phase,obj,planned_xy=obj['center_xy'])
 
