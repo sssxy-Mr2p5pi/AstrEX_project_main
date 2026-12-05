@@ -99,7 +99,10 @@ def start(engine, scene_id, text=None, cancel=False, restart_check=False):
                 if children["client"].wait(timeout=110):
                     raise RuntimeError(f"EX restart reconciliation failed; see {run}")
         else:
-            while all(child.poll() is None for child in children.values()):
+            while True:
+                for name, child in children.items():
+                    if child.poll() is not None:
+                        raise RuntimeError(f"{name} exited with {child.returncode}; see {run}")
                 time.sleep(.5)
     finally:
         for name in ("client", "ex", "action"):
