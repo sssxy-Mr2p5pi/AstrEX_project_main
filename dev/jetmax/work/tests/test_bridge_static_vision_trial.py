@@ -185,6 +185,16 @@ class PacketAndAuditTests(unittest.TestCase):
                 transport.capture('base')
             identity[key] = old
 
+        (self.path/'engine_readback.json').write_text(json.dumps({'isaac_session':'running-world'}))
+        identity.update(backend='isaac', sensor_origin='sim_isaac')
+        transport = trial.FrameTransport(self.path, pump, clock=lambda:1., require_engine_identity=True)
+        self.assertEqual(transport.capture('base')['reference']['sensor_origin'], 'sim_isaac')
+        for key in ('engine_session', 'sensor_origin', 'backend'):
+            value = identity.pop(key)
+            with self.assertRaisesRegex(trial.TrialRejected, 'camera_engine_identity'):
+                transport.capture('base')
+            identity[key] = value
+
     def test_gateway_audit_counts_actual_unique_ids_and_unexpected_commands(self):
         rows = [{'event':'action_accepted','monotonic':2.,'command_id':'ours','ros_goal_uuid':'id1'},
                 {'event':'action_accepted','monotonic':2.1,'command_id':'ours','ros_goal_uuid':'id1'},

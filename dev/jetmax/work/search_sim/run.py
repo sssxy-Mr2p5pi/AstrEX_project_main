@@ -27,7 +27,9 @@ def wait_for(path, children, timeout):
         time.sleep(.1)
 
 
-def start(engine, scene_id, text=None, cancel=False):
+def start(engine, scene_id, text=None, cancel=False, restart_check=False):
+    if os.environ.get("ROS_DOMAIN_ID", str(DOMAINS[engine])) != str(DOMAINS[engine]):
+        raise ValueError("simulation_domain_mismatch")
     matrix = load(HERE / "config/eight-scenes.json")
     case = next((c for c in matrix["cases"] if c["id"] == scene_id), None)
     if case is None:
@@ -84,6 +86,14 @@ def start(engine, scene_id, text=None, cancel=False):
                 time.sleep(.2)
             if children["client"].returncode:
                 raise RuntimeError((run / "client.log").read_text()[-1300:])
+            if restart_check:
+                stop(children["ex"])
+                children["ex"] = spawn(ros_command(ex_python, HERE / "ex_host.py", run, engine),
+                                       run, "restarted-ex.log", env)
+                args = ros_command(ex_python, HERE / "fake_frontend.py", run, text, "--reconcile")
+                children["client"] = spawn(args, run, "reconciliation.log", env)
+                if children["client"].wait(timeout=110):
+                    raise RuntimeError(f"EX restart reconciliation failed; see {run}")
         else:
             while all(child.poll() is None for child in children.values()):
                 time.sleep(.5)
@@ -102,8 +112,9 @@ if __name__ == "__main__":
     parser.add_argument("--scene", required=True)
     parser.add_argument("--text")
     parser.add_argument("--cancel", action="store_true")
+    parser.add_argument("--restart-check", action="store_true")
     args = parser.parse_args()
     def interrupt(*_):
         raise KeyboardInterrupt
     signal.signal(signal.SIGTERM, interrupt)
-    start(args.engine, args.scene, args.text, args.cancel)
+    start(args.engine, args.scene, args.text, args.cancel, args.restart_check)

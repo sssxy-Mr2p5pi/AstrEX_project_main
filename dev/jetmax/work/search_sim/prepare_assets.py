@@ -1,7 +1,6 @@
 """Install the pinned release assets and rebuild the outside-provider fixtures."""
 import argparse
 import hashlib
-import os
 from pathlib import Path
 import shutil
 import sys

@@ -250,6 +250,7 @@ def _cube(stage, path, position, size, rgb):
 class StaticVisionRig:
     """Two fixed-mount rendered cameras and bounded local request/response I/O."""
     office_lens = None
+    engine_session = None
 
     def __init__(self, stage, robot_path, output, profile, rgbd_mount="rotor", *, office_optics=False):
         from isaacsim.sensors.camera import Camera
@@ -486,6 +487,8 @@ class StaticVisionRig:
         packet = {"rgb": rgb[:, :, :3].copy(), "K": K, "base_from_optical": pose,
                   "sim_time": np.float64(stamp), "frame_id": np.int64(sensor.capture_sequence),
                   "camera": np.str_(name), "capture_monotonic": np.float64(sensor.capture_monotonic)}
+        if self.engine_session:
+            packet.update(backend="isaac", sensor_origin="sim_isaac", engine_session=self.engine_session)
         if self.specs[name]["depth"]:
             depth = np.asarray(frame.get("distance_to_image_plane"))
             if depth.shape != (height, width):

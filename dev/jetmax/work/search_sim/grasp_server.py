@@ -1,7 +1,6 @@
 """Native action server for a single frozen visual-grasp scene."""
 import argparse
 import json
-import os
 from pathlib import Path
 import subprocess
 import sys
@@ -118,6 +117,10 @@ class GraspServer(Node):
             details.update(physical=result.get("physical", {}), released=result.get("released", False),
                 accepted_phases={k:v for k,v in counts.items() if v}, fixed_wrist=audit["passed"],
                 controller_outcome=result["outcome"], result_sha256=digest(run / "result.json"))
+            if result.get("target_masks"):
+                details["last_target_observation"] = result["target_masks"][-1].get("reason")
+            if result.get("recovery"):
+                details["recovery"] = result["recovery"]
             outcome = result["outcome"]
             if outcome == "GRASP_PASS" and not measured_success(result):
                 outcome = "PHYSICAL_EVIDENCE_INCOMPLETE"

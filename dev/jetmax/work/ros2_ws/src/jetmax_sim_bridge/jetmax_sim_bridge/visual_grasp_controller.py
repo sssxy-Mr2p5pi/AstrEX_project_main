@@ -42,7 +42,7 @@ class VisualGrasp(GatewayClient):
         config=json.loads((work/'config/ros_static_vision.json').read_text())
         self.planner=VisionPlanner(self.profile,config,None,None)
         self.observation_deadline=None
-        self.rig=FrameTransport(run,self.pump_camera)
+        self.rig=FrameTransport(run,self.pump_camera, require_engine_identity=task.get("require_requested_class", False))
         self.geometry=geometry_from_spec(self.profile.raw['gripper_geometry'])
         self.commanded_width_m=float(self.geometry.joint_to_width(self.profile.raw['initial_joint_positions']['gripper_drive']))
         self.patches=[]

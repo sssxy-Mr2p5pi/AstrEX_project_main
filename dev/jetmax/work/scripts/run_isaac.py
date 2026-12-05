@@ -290,6 +290,8 @@ def main():
             control.fixed_base = bool(args.visual_grasp_spec)
             control.start()
         if sensor_rig:
+            if control is not None:
+                sensor_rig.engine_session = control.bridge.session
             sensor_rig.initialize()
             if args.record_views and control is not None:
                 from static_recording import SynchronizedRecorder

@@ -1,6 +1,7 @@
 """Simulation-only contract shared by the EX instance and native grasp server."""
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import tempfile
@@ -42,7 +43,8 @@ def step_class(text):
 
 def measured_success(result):
     lift = result.get("physical", {}).get("lift", {})
-    return (result.get("outcome") == "GRASP_PASS" and result.get("released") is True
+    metrics = [lift.get(name) for name in ("lift_m", "relative_slip_m", "hold_s")]
+    return (all(type(value) in (int, float) and math.isfinite(value) for value in metrics)
+            and result.get("outcome") == "GRASP_PASS" and result.get("released") is True
             and set(lift.get("contacts", [])) == {"left", "right"}
-            and lift.get("lift_m", 0) >= .04 and 0 <= lift.get("relative_slip_m", float("inf")) <= .02
-            and lift.get("hold_s", 0) >= .5)
+            and metrics[0] >= .04 and 0 <= metrics[1] <= .02 and metrics[2] >= .5)

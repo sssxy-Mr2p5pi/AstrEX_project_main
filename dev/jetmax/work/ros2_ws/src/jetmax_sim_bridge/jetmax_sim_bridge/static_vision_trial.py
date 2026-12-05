@@ -47,7 +47,8 @@ def vector(value, count, label):
 
 class FrameTransport:
     """Request newly rendered, atomic NPZ packets without touching the scene."""
-    def __init__(self, run_dir, pump, timeout_s=20., clock=time.monotonic):
+    def __init__(self, run_dir, pump, timeout_s=20., clock=time.monotonic, *, require_engine_identity=False):
+        self.require_engine_identity = require_engine_identity
         self.directory = Path(run_dir) / 'vision'
         self.directory.mkdir(exist_ok=True)
         self.pump, self.timeout_s, self.clock = pump, timeout_s, clock
@@ -158,7 +159,9 @@ class FrameTransport:
             'sim_time': packet['sim_time'],
             'frame_id': packet['frame_id'], 'camera': camera}
         packet['reference'].update(self.burst_references.pop(request_id, {}))
-        if self.backend in ('gazebo', 'mujoco'):
+        if self.require_engine_identity or self.backend in ('gazebo', 'mujoco'):
+            if self.backend not in ('isaac', 'gazebo', 'mujoco'):
+                raise TrialRejected('camera_engine_identity')
             identity = {'backend': self.backend, 'sensor_origin': 'sim_' + self.backend,
                         'engine_session': self.engine_session}
             if not self.engine_session or any(key not in packet or packet[key].shape != ()

@@ -1,6 +1,7 @@
 """Run the eight reference scenes through the same trusted client."""
 import argparse
-import json
+import sqlite3
+from contextlib import closing
 from pathlib import Path
 
 from contract import DOMAINS, HERE, WORDS, digest, load, save
@@ -8,13 +9,20 @@ from run import start
 
 
 def verify(run):
+    run = Path(run).resolve()
     info = load(run / "frontend.json")
     exe = info["execution"]
     fact = exe["physical"]
     native = load(run / "terminal.json")
     admission = load(run / "admission.json")
+    db_path, = (run / "ex-data").rglob("segments.sqlite3")
+    with closing(sqlite3.connect(db_path.as_uri() + "?mode=ro", uri=True)) as db:
+        segments = db.execute("SELECT parent_id, segment_id, goal_id FROM segments").fetchall()
+    if segments != [(fact["command_id"], "cycle", native["ros_goal_id"])]:
+        raise ValueError("unexpected_native_goals")
     if not (exe["terminal_event_id"] == fact["event_id"] and len(exe["command_refs"]) == 1
             and fact["command_id"] == admission["command_id"] == native["command_id"]
+            and info["assessment"]["physical"]["event_id"] == fact["event_id"]
             and info["first"]["execution_ref"] == info["duplicate"]["execution_ref"] == exe["execution_ref"]
             and fact["details"]["engine_session"] == native["engine_session"]
             and fact["details"]["evidence_refs"] == ["sim-" + digest(run / "terminal.json")]
@@ -25,7 +33,8 @@ def verify(run):
     return dict(execution=exe["execution_ref"], event=exe["terminal_event_id"], command=fact["command_id"],
                 ros_goal=native["ros_goal_id"], engine_session=native["engine_session"],
                 status=fact["status"], outcome=native["outcome"], physical=native["physical"],
-                goal_count=1, evidence=fact["details"]["evidence_refs"][0], path=str(run))
+                released=native["released"], phases=native["accepted_phases"],
+                goal_count=len(segments), evidence=fact["details"]["evidence_refs"][0], path=str(run))
 
 
 def main():

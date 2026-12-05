@@ -76,6 +76,8 @@ class SimRuntime(Runtime):
     def project(self, catalog, identity):
         projection = super().project(catalog, identity)
         try:
+            if (self.run / "admission.json").exists():
+                raise ObservationUnavailable("simulation_scene_already_used")
             self.observations.ready_reading()
         except ObservationUnavailable as exc:
             projection["execution_gate"] = False
