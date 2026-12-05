@@ -114,5 +114,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", type=Path)
     parser.add_argument("--cache", type=Path, help="Optional directory of files named by SHA-256")
+    parser.add_argument("--test-sources", action="store_true", help="Also restore the archived CAD regression inputs")
     args = parser.parse_args()
     install(args.archive, args.cache)
+    if args.test_sources:
+        evidence = WORK.parent / "evidence/s2"
+        for manifest, key in (("assets.json", "assets"), ("green_gripper_sources.json", "sources")):
+            for row in load(evidence / manifest)[key]:
+                fetch(row["url"], WORK.parents[2] / row["path"], row["sha256"], args.cache)
