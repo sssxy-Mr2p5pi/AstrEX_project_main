@@ -1,0 +1,8 @@
+{
+  "accepted": true,
+  "source": "user",
+  "user_reply": "确认四项，开始仿真实施",
+  "scope": "local_fixed_wrist_simulation_only",
+  "model_sha256": "2ac052842c126fdd34ab46cbdee0ee6b3e87c568b961d3976b47aae0c0595684",
+  "profile_sha256": "8f1e469e32f33ad8a068f03021e1c4b4e090540a744b1c99769114bc204b91cb"
+}

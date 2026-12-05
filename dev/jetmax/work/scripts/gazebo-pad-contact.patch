@@ -1,0 +1,78 @@
+--- a/src/BulletDynamics/Featherstone/btMultiBodyConstraintSolver.cpp
++++ b/src/BulletDynamics/Featherstone/btMultiBodyConstraintSolver.cpp
+@@ -15,6 +15,52 @@
+ 
+ #include "btMultiBodyConstraintSolver.h"
+ #include "btAstrexJetMaxPassive.h"
++#include "BulletCollision/CollisionShapes/btBoxShape.h"
++#include "BulletCollision/CollisionShapes/btCompoundShape.h"
++#include <atomic>
++
++namespace
++{
++struct JawMaterial {
++    btVector3 halfSize{0, 0, 0};
++    btScalar stiffness{0};
++    btScalar damping{0};
++};
++JawMaterial jawMaterial;
++std::atomic<unsigned long long> padContactRows{0};
++
++// The fixed-wrist loader verifies that only the two named finger pads in the
++// entire scene have these dimensions. The manifold index identifies the
++// actual child shape on a Gazebo compound link.
++bool isJawPad(const btCollisionObject* body, int index)
++{
++    const btCollisionShape* shape = body->getCollisionShape();
++    if (shape->isCompound()) {
++        const auto* compound = static_cast<const btCompoundShape*>(shape);
++        if (index < 0 && compound->getNumChildShapes() == 1) index = 0;
++        if (index < 0 || index >= compound->getNumChildShapes()) return false;
++        shape = compound->getChildShape(index);
++    }
++    if (shape->getShapeType() != BOX_SHAPE_PROXYTYPE) return false;
++    const btVector3 delta = static_cast<const btBoxShape*>(shape)->getHalfExtentsWithMargin()
++                          - jawMaterial.halfSize;
++    const btVector3 error = delta.absolute();
++    return error[error.maxAxis()] <= btScalar(1e-6);
++}
++}
++
++extern "C" void astrex_jetmax_pad_material_v1(double x, double y, double z, double stiffness, double damping)
++{
++    jawMaterial.halfSize.setValue(x, y, z);
++    jawMaterial.stiffness = stiffness;
++    jawMaterial.damping = damping;
++    padContactRows.store(0, std::memory_order_relaxed);
++}
++
++extern "C" unsigned long long astrex_jetmax_pad_contact_rows_v1()
++{
++    return padContactRows.load(std::memory_order_relaxed);
++}
+ #include "BulletCollision/NarrowPhaseCollision/btPersistentManifold.h"
+ #include "btMultiBodyLinkCollider.h"
+ 
+@@ -705,7 +751,7 @@
+ 			}
+ 		}
+ 
+-		if (!isFriction)
++		if (!isFriction && jawMaterial.stiffness == 0)
+             astrexJetMax::contactCompliance(cp.getDistance(), infoGlobal.m_timeStep, denom0 + denom1, erp, cfm);
+         btScalar d = denom0 + denom1 + cfm;
+ 		if (d > SIMD_EPSILON)
+@@ -1308,6 +1354,13 @@
+ 
+ 			solverConstraint.m_originalContactPoint = &cp;
+ 
++			if (jawMaterial.stiffness > 0 &&
++                (isJawPad(colObj0, cp.m_index0) || isJawPad(colObj1, cp.m_index1))) {
++                cp.m_contactPointFlags |= BT_CONTACT_FLAG_CONTACT_STIFFNESS_DAMPING;
++                cp.m_combinedContactStiffness1 = jawMaterial.stiffness;
++                cp.m_combinedContactDamping1 = jawMaterial.damping;
++                padContactRows.fetch_add(1, std::memory_order_relaxed);
++            }
+ 			bool isFriction = false;
+ 			setupMultiBodyContactConstraint(solverConstraint, cp.m_normalWorldOnB, cp.m_appliedImpulse, cp, infoGlobal, relaxation, isFriction);
+ 

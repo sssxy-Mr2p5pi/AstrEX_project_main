@@ -1,0 +1,54 @@
+{
+  "mug": {
+    "height": 0.081303,
+    "lo": [
+      -0.04658614835770811,
+      -0.052046156504860365,
+      -0.0406515
+    ],
+    "hi": [
+      0.05406738084647789,
+      0.046676310951621475,
+      0.04065149999999999
+    ],
+    "rim_xy_original": [
+      -0.02070899439766649,
+      0.01724124754728078
+    ],
+    "yaw_rad": -0.7157642216992995,
+    "source": "https://ycb-benchmarks.s3.amazonaws.com/data/google/025_mug_google_16k.tgz",
+    "source_sha256": "4b640afc1baaa940b66948d1e59426d8da2c5a16558c7c7a118bbe28d0737de5"
+  },
+  "desk_texture": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table_001/wood_table_001_diff_1k.jpg",
+  "office": {
+    "source": "https://omniverse-content-production.s3-us-west-2.amazonaws.com/Assets/Isaac/5.1/Isaac/Environments/Office/office.usd",
+    "anchor": [
+      -20.34,
+      45.0,
+      0.75
+    ],
+    "props": [
+      "SM_BlindsBigVertical.usd",
+      "SM_BlindsBigVerticalOpen.usd",
+      "SM_BookcaseA.usd",
+      "SM_Ceiling_6m.usd",
+      "SM_ChairOffice.usd",
+      "SM_ColumnA.usd",
+      "SM_Floor_6m.usd",
+      "SM_Frame08.usd",
+      "SM_Frame09.usd",
+      "SM_Keyboard.usd",
+      "SM_KeyboardPC.usd",
+      "SM_MonitorPC_ON_1.usd",
+      "SM_MousePad.usd",
+      "SM_PC.usd",
+      "SM_PC_164.usd",
+      "SM_StandTableWork.usd",
+      "SM_TableWorkSecurity.usd",
+      "SM_TableWorkingDouble.usd",
+      "SM_TrashCan_01.usd",
+      "SM_Window_3m_A.usd"
+    ],
+    "original_sha256": "32b83ba60d0b12d953ed693bb1c2ab8c51332defc4bbb8240eced5ad2e2ce8d0"
+  }
+}

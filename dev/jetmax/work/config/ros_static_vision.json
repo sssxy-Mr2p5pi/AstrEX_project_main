@@ -1,0 +1,180 @@
+{
+  "schema": "jetmax.static_vision_config.v1",
+  "status": "FROZEN_BEFORE_RUN",
+  "scope": "static_base_fixed_green_jaw_sensor_hover",
+  "robot_config_hash": "5b193a9936f8ac633d48f6761a73b126ced1de7010316a503cd8af664452ffd2",
+  "camera_mounts": {
+    "base": {
+      "position_m": [
+        0.025,
+        -0.042,
+        0.046
+      ],
+      "forward_local": [
+        0.8516507396391465,
+        0.30997551921944466,
+        -0.42261826174069944
+      ],
+      "horizontal_fov_deg": 86.0,
+      "horizontal_aperture": 0.7460120689101295
+    },
+    "wrist": {
+      "position_m": [
+        0.065,
+        0.0,
+        -0.025
+      ],
+      "forward_local": [
+        -0.28029317139833876,
+        0.0,
+        0.959914443097645
+      ],
+      "horizontal_fov_deg": 80.0,
+      "horizontal_aperture": 1.0425802982729646
+    },
+    "third": {
+      "position_m": [
+        0.63,
+        0.62,
+        0.49
+      ],
+      "forward_local": [
+        -0.51,
+        -0.62,
+        -0.29
+      ],
+      "horizontal_fov_deg": 47.0,
+      "horizontal_aperture": 0.34784989996874693
+    }
+  },
+  "object_id": "red_cube",
+  "root_height_m": 0.005,
+  "tool_yaw_rad": 0.0,
+  "pregrasp_offset_m": [
+    0.0,
+    0.0,
+    0.06
+  ],
+  "hover_offset_m": [
+    0.0,
+    0.0,
+    0.035
+  ],
+  "static_objects_base": [
+    {
+      "id": "table",
+      "shape": "box",
+      "dimensions": [
+        0.25,
+        0.46,
+        0.15
+      ],
+      "position": [
+        0.33,
+        0.0,
+        0.06999999999999999
+      ],
+      "orientation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "place_region",
+      "shape": "box",
+      "dimensions": [
+        0.065,
+        0.065,
+        0.002
+      ],
+      "position": [
+        0.265,
+        0.075,
+        0.146
+      ],
+      "orientation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "id": "test_obstacle",
+      "shape": "box",
+      "dimensions": [
+        0.03,
+        0.025,
+        0.05
+      ],
+      "position": [
+        0.24,
+        0.015,
+        0.16999999999999998
+      ],
+      "orientation": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    }
+  ],
+  "capture_timeout_s": 20.0,
+  "ready_timeout_s": 30.0,
+  "command_timeout_s": 45.0,
+  "truth_timeout_s": 5.0,
+  "vision": {
+    "cube_size_m": 0.03,
+    "table_top_base_m": 0.145,
+    "min_depth_m": 0.04,
+    "max_depth_m": 1.0,
+    "max_age_s": 0.2,
+    "max_stamp_skew_s": 0.02,
+    "roi_xyxy": [
+      0.05,
+      0.05,
+      0.95,
+      0.95
+    ],
+    "finger_mode": "fiducials"
+  },
+  "tolerances": {
+    "sample_age_s": 0.2,
+    "target_error_m": 0.01,
+    "tcp_error_m": 0.012,
+    "base_translation_m": 0.001,
+    "base_yaw_rad": 0.005,
+    "jaw_motion_rad": 0.002,
+    "pad_spacing_drift_m": 0.001,
+    "cube_motion_m": 0.002,
+    "cube_rotation_rad": 0.03,
+    "stop_window_s": 0.5,
+    "joint_stop_rad_s": 0.02
+  },
+  "expected_rejections": {
+    "no_depth": [
+      "insufficient_depth"
+    ],
+    "stale": [
+      "stale_frame"
+    ],
+    "wrist_occluded": [
+      "no_red_target"
+    ]
+  },
+  "fixtures_world_m": {
+    "position_a": [
+      0.255,
+      -0.045,
+      0.165
+    ],
+    "position_b": [
+      0.268,
+      -0.065,
+      0.165
+    ]
+  }
+}

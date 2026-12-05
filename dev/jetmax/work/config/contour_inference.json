@@ -1,0 +1,23 @@
+{
+  "schema": "jetmax.sim.contour_inference.v1",
+  "task": {
+    "imgsz": 416,
+    "conf": 0.25,
+    "iou": 0.45
+  },
+  "general": {
+    "imgsz": 640,
+    "conf": 0.25,
+    "iou": 0.45
+  },
+  "historical_retention": {
+    "imgsz": 640,
+    "conf": 0.15,
+    "iou": 0.7
+  },
+  "letterbox": "stride_rectangle",
+  "retina_masks": true,
+  "min_mask_px": 12,
+  "min_depth_fraction": 0.25,
+  "wrist_margin_px": 8
+}

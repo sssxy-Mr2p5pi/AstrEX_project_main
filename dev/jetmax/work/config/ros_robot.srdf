@@ -1,0 +1,62 @@
+<robot name="jetmax_mecanum_lab">
+  <group name="jetmax_arm">
+    <joint name="arm_base" />
+    <joint name="arm_shoulder" />
+    <joint name="arm_elbow" />
+    <joint name="shoulder_level" />
+    <joint name="forearm_level" />
+    <joint name="upper_rear_follow" />
+    <joint name="elbow_crank_follow" />
+    <joint name="crank_level" />
+    <joint name="transfer_bar_follow" />
+    <joint name="forearm_parallel_follow" />
+  </group>
+  <group name="gripper">
+    <joint name="gripper_drive" />
+    <joint name="gripper_opposite" />
+  </group>
+  <virtual_joint name="stationary_base" type="fixed" parent_frame="world" child_link="base_link" />
+  <disable_collisions link1="base_link" link2="wheel_fl_link" reason="Adjacent" />
+  <passive_joint name="wheel_fl" />
+  <disable_collisions link1="base_link" link2="wheel_fr_link" reason="Adjacent" />
+  <passive_joint name="wheel_fr" />
+  <disable_collisions link1="base_link" link2="wheel_rl_link" reason="Adjacent" />
+  <passive_joint name="wheel_rl" />
+  <disable_collisions link1="base_link" link2="wheel_rr_link" reason="Adjacent" />
+  <passive_joint name="wheel_rr" />
+  <disable_collisions link1="base_link" link2="arm_mount" reason="Adjacent" />
+  <disable_collisions link1="arm_mount" link2="arm_rotor" reason="Adjacent" />
+  <disable_collisions link1="arm_rotor" link2="arm_upper" reason="Adjacent" />
+  <disable_collisions link1="arm_upper" link2="arm_elbow_frame" reason="Adjacent" />
+  <passive_joint name="shoulder_level" />
+  <disable_collisions link1="arm_elbow_frame" link2="arm_forearm" reason="Adjacent" />
+  <disable_collisions link1="arm_forearm" link2="arm_wrist_level" reason="Adjacent" />
+  <passive_joint name="forearm_level" />
+  <disable_collisions link1="arm_rotor" link2="arm_upper_rear" reason="Adjacent" />
+  <passive_joint name="upper_rear_follow" />
+  <disable_collisions link1="arm_rotor" link2="arm_elbow_crank" reason="Adjacent" />
+  <passive_joint name="elbow_crank_follow" />
+  <disable_collisions link1="arm_elbow_crank" link2="arm_crank_level_frame" reason="Adjacent" />
+  <passive_joint name="crank_level" />
+  <disable_collisions link1="arm_crank_level_frame" link2="arm_transfer_bar" reason="Adjacent" />
+  <passive_joint name="transfer_bar_follow" />
+  <disable_collisions link1="arm_wrist_level" link2="arm_forearm_parallel" reason="Adjacent" />
+  <passive_joint name="forearm_parallel_follow" />
+  <disable_collisions link1="arm_wrist_level" link2="tool_rotor" reason="Adjacent" />
+  <disable_collisions link1="tool_rotor" link2="gripper_mount" reason="Adjacent" />
+  <disable_collisions link1="gripper_mount" link2="tool_tcp" reason="Adjacent" />
+  <disable_collisions link1="gripper_mount" link2="gripper_left_finger" reason="Adjacent" />
+  <disable_collisions link1="gripper_mount" link2="gripper_right_finger" reason="Adjacent" />
+  <passive_joint name="gripper_opposite" />
+  <disable_collisions link1="base_link" link2="arm_mount" reason="StructuralOverlap" />
+  <disable_collisions link1="arm_mount" link2="arm_rotor" reason="StructuralOverlap" />
+  <disable_collisions link1="arm_rotor" link2="arm_upper" reason="StructuralOverlap" />
+  <disable_collisions link1="arm_upper" link2="arm_forearm" reason="StructuralOverlap" />
+  <disable_collisions link1="arm_forearm" link2="arm_wrist_level" reason="StructuralOverlap" />
+  <disable_collisions link1="arm_wrist_level" link2="gripper_mount" reason="StructuralOverlap" />
+  <disable_collisions link1="arm_forearm" link2="gripper_mount" reason="StructuralOverlap" />
+  <disable_collisions link1="arm_elbow_crank" link2="arm_transfer_bar" reason="StructuralOverlap" />
+  <disable_collisions link1="arm_rotor" link2="arm_transfer_bar" reason="StructuralOverlap" />
+  <disable_collisions link1="arm_elbow_frame" link2="arm_upper_rear" reason="StructuralOverlap" />
+  <disable_collisions link1="arm_elbow_frame" link2="arm_forearm_parallel" reason="StructuralOverlap" />
+</robot>

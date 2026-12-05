@@ -1,0 +1,260 @@
+{
+  "cases": [
+    {
+      "id": "M01",
+      "shape": "box",
+      "dimensions_m": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "world_xy_m": [
+        0.255,
+        -0.045
+      ],
+      "yaw_deg": 0,
+      "neighbor": false,
+      "fault": null,
+      "expected": "GRASP_PASS"
+    },
+    {
+      "id": "M02",
+      "shape": "box",
+      "dimensions_m": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "world_xy_m": [
+        0.215,
+        0.055
+      ],
+      "yaw_deg": 0,
+      "neighbor": false,
+      "fault": null,
+      "expected": "GRASP_PASS"
+    },
+    {
+      "id": "M03",
+      "shape": "box",
+      "dimensions_m": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "world_xy_m": [
+        0.27,
+        -0.065
+      ],
+      "yaw_deg": 0,
+      "neighbor": false,
+      "fault": null,
+      "expected": "GRASP_PASS"
+    },
+    {
+      "id": "M04",
+      "shape": "box",
+      "dimensions_m": [
+        0.062,
+        0.032,
+        0.045
+      ],
+      "world_xy_m": [
+        0.25,
+        0
+      ],
+      "yaw_deg": 30,
+      "neighbor": false,
+      "fault": null,
+      "expected": "GRASP_PASS"
+    },
+    {
+      "id": "M05",
+      "shape": "box",
+      "dimensions_m": [
+        0.062,
+        0.032,
+        0.045
+      ],
+      "world_xy_m": [
+        0.25,
+        0
+      ],
+      "yaw_deg": 45,
+      "neighbor": false,
+      "fault": null,
+      "expected": "GRASP_PASS"
+    },
+    {
+      "id": "M06",
+      "shape": "box",
+      "dimensions_m": [
+        0.062,
+        0.032,
+        0.045
+      ],
+      "world_xy_m": [
+        0.25,
+        -0.03
+      ],
+      "yaw_deg": 75,
+      "neighbor": false,
+      "fault": null,
+      "expected": "GRASP_PASS"
+    },
+    {
+      "id": "M07",
+      "shape": "box",
+      "dimensions_m": [
+        0.068,
+        0.032,
+        0.045
+      ],
+      "world_xy_m": [
+        0.25,
+        0
+      ],
+      "yaw_deg": 90,
+      "neighbor": false,
+      "fault": null,
+      "expected": "GRASP_PASS"
+    },
+    {
+      "id": "M08",
+      "shape": "box",
+      "dimensions_m": [
+        0.062,
+        0.032,
+        0.045
+      ],
+      "world_xy_m": [
+        0.25,
+        0
+      ],
+      "yaw_deg": 45,
+      "neighbor": false,
+      "fault": null,
+      "expected": "GRASP_PASS"
+    },
+    {
+      "id": "M09",
+      "shape": "cylinder",
+      "dimensions_m": [
+        0.054,
+        0.054,
+        0.085
+      ],
+      "world_xy_m": [
+        0.245,
+        -0.02
+      ],
+      "yaw_deg": 0,
+      "neighbor": false,
+      "fault": null,
+      "expected": "GRASP_PASS"
+    },
+    {
+      "id": "M10",
+      "shape": "box",
+      "dimensions_m": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "world_xy_m": [
+        0.255,
+        -0.045
+      ],
+      "yaw_deg": 0,
+      "neighbor": true,
+      "fault": null,
+      "expected": "GRASP_PASS"
+    },
+    {
+      "id": "M11",
+      "shape": "box",
+      "dimensions_m": [
+        0.145,
+        0.145,
+        0.04
+      ],
+      "world_xy_m": [
+        0.25,
+        0
+      ],
+      "yaw_deg": 0,
+      "neighbor": false,
+      "fault": null,
+      "expected": "OBJECT_WIDER_THAN_GRIPPER"
+    },
+    {
+      "id": "M12",
+      "shape": "box",
+      "dimensions_m": [
+        0.125,
+        0.035,
+        0.04
+      ],
+      "world_xy_m": [
+        0.25,
+        0
+      ],
+      "yaw_deg": 90,
+      "neighbor": false,
+      "fault": null,
+      "expected": "OBJECT_WIDER_THAN_GRIPPER"
+    },
+    {
+      "id": "M13",
+      "shape": "box",
+      "dimensions_m": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "world_xy_m": [
+        0.34,
+        -0.04
+      ],
+      "yaw_deg": 0,
+      "neighbor": false,
+      "fault": null,
+      "expected": "UNREACHABLE_IK"
+    },
+    {
+      "id": "M14",
+      "shape": "box",
+      "dimensions_m": [
+        0.03,
+        0.03,
+        0.03
+      ],
+      "world_xy_m": [
+        0.255,
+        -0.045
+      ],
+      "yaw_deg": 0,
+      "neighbor": false,
+      "fault": "wrist_occluded",
+      "expected": "WRIST_OCCLUDED"
+    }
+  ],
+  "hover_above_top_m": 0.035,
+  "max_servo_observations": 5,
+  "gui_cases": [
+    "M05",
+    "M08",
+    "M09"
+  ],
+  "close_effort_nm": 0.3,
+  "physics": {
+    "step_hz": 120,
+    "solver": "PGS",
+    "position_iterations": 32,
+    "velocity_iterations": 8
+  },
+  "mount_mode": "rigid_zero_offset",
+  "replicates": {
+    "M08": "M05"
+  }
+}

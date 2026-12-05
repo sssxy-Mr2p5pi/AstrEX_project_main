@@ -1,0 +1,53 @@
+{
+  "cup": {
+    "train": [
+      "g:ACE_Coffee_Mug_Kristen_16_oz_cup",
+      "g:BIA_Porcelain_Ramekin_With_Glazed_Rim_35_45_oz_cup",
+      "g:Room_Essentials_Mug_White_Yellow",
+      "g:Ecoforms_Cup_B4_SAN"
+    ],
+    "val": [
+      "g:Threshold_Porcelain_Coffee_Mug_All_Over_Bead_White",
+      "g:Utana_5_Porcelain_Ramekin_Large"
+    ],
+    "test": [
+      "y:065-a_cups",
+      "y:065-c_cups",
+      "g:Cole_Hardware_Mug_Classic_Blue"
+    ]
+  },
+  "bottle": {
+    "train": [
+      "g:5_HTP",
+      "g:Weston_No_22_Cajun_Jerky_Tonic_12_fl_oz_nLj64ZnGwDh",
+      "g:Nescafe_Tasters_Choice_Instant_Coffee_Decaf_House_Blend_Light_7_oz",
+      "g:Marc_Anthony_True_Professional_Strictly_Curls_Curl_Defining_Lotion"
+    ],
+    "val": [
+      "y:006_mustard_bottle",
+      "g:Twinlab_Nitric_Fuel"
+    ],
+    "test": [
+      "g:Germanium_GE132",
+      "g:Wilton_Pearlized_Sugar_Sprinkles_525_oz_Gold",
+      "g:Creatine_Monohydrate"
+    ]
+  },
+  "carton": {
+    "train": [
+      "g:Crayola_Crayons_24_count",
+      "g:ReadytoUse_Rolled_Fondant_Pure_White_24_oz_box",
+      "g:Brother_Ink_Cartridge_Magenta_LC75M",
+      "g:Nestle_Raisinets_Milk_Chocolate_35_oz_992_g"
+    ],
+    "val": [
+      "g:Canon_Pixma_Ink_Cartridge_251_M",
+      "g:Crayola_Washable_Sidewalk_Chalk_16_pack"
+    ],
+    "test": [
+      "y:009_gelatin_box",
+      "g:Phillips_Caplets_Size_24",
+      "g:Swiss_Miss_Hot_Cocoa_KCups_Milk_Chocolate_12_count"
+    ]
+  }
+}

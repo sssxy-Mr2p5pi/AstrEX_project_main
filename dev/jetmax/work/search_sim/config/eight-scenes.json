@@ -1,0 +1,621 @@
+{
+  "cases": [
+    {
+      "id": "O001",
+      "physics": {
+        "mu": 0.6,
+        "mass_kg": 0.06
+      },
+      "fault": null,
+      "neighbor": false,
+      "shape": "cylinder",
+      "expected": "GRASP_PASS",
+      "dimensions_m": [
+        0.057086,
+        0.057425,
+        0.061516
+      ],
+      "world_xy_m": [
+        0.197,
+        -0.038
+      ],
+      "yaw_deg": -10.917885360431441,
+      "office_scan": {
+        "id": "O001",
+        "kind": "single",
+        "requested_class": "cup",
+        "instances": [
+          {
+            "id": "065-a_cups",
+            "category": "cup",
+            "usd": "office/065-a_cups/scan.usdc",
+            "mesh_sha256": "64ac96911c5686a308b30f1fc5b7671aeea5529de9bc08f99ffc1ca43d7174a1",
+            "usd_sha256": "08e190c2c6af46c7deff7be52a4f7804af42f5fcaeb2e8b4f37ceeef974e9667",
+            "size_m": [
+              0.057086,
+              0.057425,
+              0.061516
+            ],
+            "xy": [
+              0.197,
+              -0.038
+            ],
+            "yaw_deg": -10.917885360431441,
+            "mass_kg": 0.06
+          }
+        ],
+        "role": "within_width",
+        "condition": "day_wood",
+        "light_scale": 1.0,
+        "support_base_m": 0.09,
+        "seed": 20261203,
+        "scene_sha256": "179cdf878fab8309a7cb6455c946164deaa9fed20fc3f357d1939deb7652ea2f"
+      },
+      "requested_class": "cup",
+      "head_route": {
+        "contour_weights": "search_sim/assets/weights/office-5cls.pt",
+        "retention_report": "search_sim/assets/weights/heads.json"
+      },
+      "policy": "yolo_3head",
+      "ablation": "A1",
+      "close_effort_nm": 0.3,
+      "enable_relief_reclamp": false,
+      "preload_m": 0.005
+    },
+    {
+      "id": "O007",
+      "physics": {
+        "mu": 0.6,
+        "mass_kg": 0.06
+      },
+      "fault": null,
+      "neighbor": false,
+      "shape": "cylinder",
+      "expected": "GRASP_PASS",
+      "dimensions_m": [
+        0.064974,
+        0.06510300000000001,
+        0.06655599999999999
+      ],
+      "world_xy_m": [
+        0.197,
+        -0.038
+      ],
+      "yaw_deg": -10.917885360431441,
+      "office_scan": {
+        "id": "O007",
+        "kind": "single",
+        "requested_class": "cup",
+        "instances": [
+          {
+            "id": "065-c_cups",
+            "category": "cup",
+            "usd": "office/065-c_cups/scan.usdc",
+            "mesh_sha256": "3e8b8bd37b45c99302372f44900e1a30dff3bcf52e081d9a9f5b57b1b5fdb1ab",
+            "usd_sha256": "1dff1210118dd3bd0ecb4b66923c56131f91cfa31dc90806faa6bce29d4f1397",
+            "size_m": [
+              0.064974,
+              0.06510300000000001,
+              0.06655599999999999
+            ],
+            "xy": [
+              0.197,
+              -0.038
+            ],
+            "yaw_deg": -10.917885360431441,
+            "mass_kg": 0.06
+          }
+        ],
+        "role": "within_width",
+        "condition": "day_wood",
+        "light_scale": 1.0,
+        "support_base_m": 0.09,
+        "seed": 20261209,
+        "scene_sha256": "057e7bb682b6abb21146cbe8a57e46ed4610c7729161b0ab3544b0713a50e038"
+      },
+      "requested_class": "cup",
+      "head_route": {
+        "contour_weights": "search_sim/assets/weights/office-5cls.pt",
+        "retention_report": "search_sim/assets/weights/heads.json"
+      },
+      "policy": "yolo_3head",
+      "ablation": "A1",
+      "close_effort_nm": 0.3,
+      "enable_relief_reclamp": false,
+      "preload_m": 0.005
+    },
+    {
+      "id": "O009",
+      "physics": {
+        "mu": 0.6,
+        "mass_kg": 0.06
+      },
+      "fault": null,
+      "neighbor": false,
+      "shape": "cylinder",
+      "expected": "GRASP_PASS",
+      "dimensions_m": [
+        0.064974,
+        0.06510300000000001,
+        0.06655599999999999
+      ],
+      "world_xy_m": [
+        0.211,
+        -0.033
+      ],
+      "yaw_deg": -1.8889424784245268,
+      "office_scan": {
+        "id": "O009",
+        "kind": "single",
+        "requested_class": "cup",
+        "instances": [
+          {
+            "id": "065-c_cups",
+            "category": "cup",
+            "usd": "office/065-c_cups/scan.usdc",
+            "mesh_sha256": "3e8b8bd37b45c99302372f44900e1a30dff3bcf52e081d9a9f5b57b1b5fdb1ab",
+            "usd_sha256": "1dff1210118dd3bd0ecb4b66923c56131f91cfa31dc90806faa6bce29d4f1397",
+            "size_m": [
+              0.064974,
+              0.06510300000000001,
+              0.06655599999999999
+            ],
+            "xy": [
+              0.211,
+              -0.033
+            ],
+            "yaw_deg": -1.8889424784245268,
+            "mass_kg": 0.06
+          }
+        ],
+        "role": "within_width",
+        "condition": "day_wood",
+        "light_scale": 1.0,
+        "support_base_m": 0.09,
+        "seed": 20261211,
+        "scene_sha256": "397cd7b364e192d0ad5c07cea4ccae411074a8ed19533ffae6d3d49ea3cbc43c"
+      },
+      "requested_class": "cup",
+      "head_route": {
+        "contour_weights": "search_sim/assets/weights/office-5cls.pt",
+        "retention_report": "search_sim/assets/weights/heads.json"
+      },
+      "policy": "yolo_3head",
+      "ablation": "A1",
+      "close_effort_nm": 0.3,
+      "enable_relief_reclamp": false,
+      "preload_m": 0.005
+    },
+    {
+      "id": "O019",
+      "physics": {
+        "mu": 0.6,
+        "mass_kg": 0.06
+      },
+      "fault": null,
+      "neighbor": false,
+      "shape": "cylinder",
+      "expected": "GRASP_PASS",
+      "dimensions_m": [
+        0.043914,
+        0.043935,
+        0.077376
+      ],
+      "world_xy_m": [
+        0.197,
+        -0.038
+      ],
+      "yaw_deg": -10.917885360431441,
+      "office_scan": {
+        "id": "O019",
+        "kind": "single",
+        "requested_class": "bottle",
+        "instances": [
+          {
+            "id": "Germanium_GE132",
+            "category": "bottle",
+            "usd": "office/Germanium_GE132/scan.usdc",
+            "mesh_sha256": "08948449d155a6ffe6b1b22c55f22f3d3437517592edd596853a0a95c4ed77a8",
+            "usd_sha256": "e70cddad53f0cfda4641b034a1052c859e769bc25b0fe4d30da4d2b6982b9b71",
+            "size_m": [
+              0.043914,
+              0.043935,
+              0.077376
+            ],
+            "xy": [
+              0.197,
+              -0.038
+            ],
+            "yaw_deg": -10.917885360431441,
+            "mass_kg": 0.06
+          }
+        ],
+        "role": "within_width",
+        "condition": "day_wood",
+        "light_scale": 1.0,
+        "support_base_m": 0.09,
+        "seed": 20261221,
+        "scene_sha256": "7cb384c10e868011b165b1e3750612b4da4f2067d193f254868cd9732c5aeef4"
+      },
+      "requested_class": "bottle",
+      "head_route": {
+        "contour_weights": "search_sim/assets/weights/office-5cls.pt",
+        "retention_report": "search_sim/assets/weights/heads.json"
+      },
+      "policy": "yolo_3head",
+      "ablation": "A1",
+      "close_effort_nm": 0.3,
+      "enable_relief_reclamp": false,
+      "preload_m": 0.005
+    },
+    {
+      "id": "O025",
+      "physics": {
+        "mu": 0.6,
+        "mass_kg": 0.06
+      },
+      "fault": null,
+      "neighbor": false,
+      "shape": "cylinder",
+      "expected": "GRASP_PASS",
+      "dimensions_m": [
+        0.045741000000000004,
+        0.045603000000000005,
+        0.13447900000000002
+      ],
+      "world_xy_m": [
+        0.197,
+        -0.038
+      ],
+      "yaw_deg": -10.917885360431441,
+      "office_scan": {
+        "id": "O025",
+        "kind": "single",
+        "requested_class": "bottle",
+        "instances": [
+          {
+            "id": "Wilton_Pearlized_Sugar_Sprinkles_525_oz_Gold",
+            "category": "bottle",
+            "usd": "office/Wilton_Pearlized_Sugar_Sprinkles_525_oz_Gold/scan.usdc",
+            "mesh_sha256": "df2c48d3e7bf50885de95d3a3478d529b13e00619fba3b16d1442738f5c8aa98",
+            "usd_sha256": "001cb49114a06080287324d0a1c838ec3373fae3257ca666842749fe0853e84c",
+            "size_m": [
+              0.045741000000000004,
+              0.045603000000000005,
+              0.13447900000000002
+            ],
+            "xy": [
+              0.197,
+              -0.038
+            ],
+            "yaw_deg": -10.917885360431441,
+            "mass_kg": 0.06
+          }
+        ],
+        "role": "within_width",
+        "condition": "day_wood",
+        "light_scale": 1.0,
+        "support_base_m": 0.09,
+        "seed": 20261227,
+        "scene_sha256": "15d8694865414a8cad4968aee8d3b689cf58d44c7ea3257bd383c6cbdcbb3e98"
+      },
+      "requested_class": "bottle",
+      "head_route": {
+        "contour_weights": "search_sim/assets/weights/office-5cls.pt",
+        "retention_report": "search_sim/assets/weights/heads.json"
+      },
+      "policy": "yolo_3head",
+      "ablation": "A1",
+      "close_effort_nm": 0.3,
+      "enable_relief_reclamp": false,
+      "preload_m": 0.005
+    },
+    {
+      "id": "O038",
+      "physics": {
+        "mu": 0.6,
+        "mass_kg": 0.06
+      },
+      "fault": null,
+      "neighbor": false,
+      "shape": "box",
+      "expected": "GRASP_PASS",
+      "dimensions_m": [
+        0.0891425309781432,
+        0.030074,
+        0.07292628971797227
+      ],
+      "world_xy_m": [
+        0.197,
+        -0.038
+      ],
+      "yaw_deg": -10.917885360431441,
+      "office_scan": {
+        "id": "O038",
+        "kind": "single",
+        "requested_class": "carton",
+        "instances": [
+          {
+            "id": "009_gelatin_box",
+            "category": "carton",
+            "usd": "office/009_gelatin_box/scan.usdc",
+            "mesh_sha256": "85ed671e61720e722b3e283afb5843666b76c89c7788d32ab8fc1baad718dc51",
+            "usd_sha256": "3ebd6a75688c0bb8fa3e223289516ad488da16f4a3cc55a73f15a6483e510069",
+            "size_m": [
+              0.0891425309781432,
+              0.030074,
+              0.07292628971797227
+            ],
+            "xy": [
+              0.197,
+              -0.038
+            ],
+            "yaw_deg": -10.917885360431441,
+            "mass_kg": 0.06
+          }
+        ],
+        "role": "within_width",
+        "condition": "lamp_grey",
+        "light_scale": 0.58,
+        "support_base_m": 0.09,
+        "seed": 20261240,
+        "scene_sha256": "d08bf47a28b888088080ab288504ef9c1cc90fc02bb22e6f23e5bd54336d4d50"
+      },
+      "requested_class": "carton",
+      "head_route": {
+        "contour_weights": "search_sim/assets/weights/office-5cls.pt",
+        "retention_report": "search_sim/assets/weights/heads.json"
+      },
+      "policy": "yolo_3head",
+      "ablation": "A1",
+      "close_effort_nm": 0.3,
+      "enable_relief_reclamp": false,
+      "preload_m": 0.005
+    },
+    {
+      "id": "O041",
+      "physics": {
+        "mu": 0.6,
+        "mass_kg": 0.06
+      },
+      "fault": null,
+      "neighbor": false,
+      "shape": "box",
+      "expected": "GRASP_PASS",
+      "dimensions_m": [
+        0.0891425309781432,
+        0.030074,
+        0.07292628971797227
+      ],
+      "world_xy_m": [
+        0.203,
+        -0.047
+      ],
+      "yaw_deg": -20.035836770066286,
+      "office_scan": {
+        "id": "O041",
+        "kind": "single",
+        "requested_class": "carton",
+        "instances": [
+          {
+            "id": "009_gelatin_box",
+            "category": "carton",
+            "usd": "office/009_gelatin_box/scan.usdc",
+            "mesh_sha256": "85ed671e61720e722b3e283afb5843666b76c89c7788d32ab8fc1baad718dc51",
+            "usd_sha256": "3ebd6a75688c0bb8fa3e223289516ad488da16f4a3cc55a73f15a6483e510069",
+            "size_m": [
+              0.0891425309781432,
+              0.030074,
+              0.07292628971797227
+            ],
+            "xy": [
+              0.203,
+              -0.047
+            ],
+            "yaw_deg": -20.035836770066286,
+            "mass_kg": 0.06
+          }
+        ],
+        "role": "within_width",
+        "condition": "day_wood",
+        "light_scale": 1.0,
+        "support_base_m": 0.09,
+        "seed": 20261243,
+        "scene_sha256": "e489c0d16b066dd68498f6230a7454b16ff9590469a6e702fa5da4932ebddf12"
+      },
+      "requested_class": "carton",
+      "head_route": {
+        "contour_weights": "search_sim/assets/weights/office-5cls.pt",
+        "retention_report": "search_sim/assets/weights/heads.json"
+      },
+      "policy": "yolo_3head",
+      "ablation": "A1",
+      "close_effort_nm": 0.3,
+      "enable_relief_reclamp": false,
+      "preload_m": 0.005
+    },
+    {
+      "id": "O043",
+      "physics": {
+        "mu": 0.6,
+        "mass_kg": 0.06
+      },
+      "fault": null,
+      "neighbor": false,
+      "shape": "box",
+      "expected": "GRASP_PASS",
+      "dimensions_m": [
+        0.07913113956803502,
+        0.0447082883999031,
+        0.08574
+      ],
+      "world_xy_m": [
+        0.197,
+        -0.038
+      ],
+      "yaw_deg": -10.917885360431441,
+      "office_scan": {
+        "id": "O043",
+        "kind": "single",
+        "requested_class": "carton",
+        "instances": [
+          {
+            "id": "Phillips_Caplets_Size_24",
+            "category": "carton",
+            "usd": "office/Phillips_Caplets_Size_24/scan.usdc",
+            "mesh_sha256": "a81d6cba8b799cb30c0c060fe28439861a256a6ac63c723de5085e342517e4b8",
+            "usd_sha256": "892bcbb3b9fbbe67f5fffdd5367d43064371b161926c97520274af625062622e",
+            "size_m": [
+              0.07913113956803502,
+              0.0447082883999031,
+              0.08574
+            ],
+            "xy": [
+              0.197,
+              -0.038
+            ],
+            "yaw_deg": -10.917885360431441,
+            "mass_kg": 0.06
+          }
+        ],
+        "role": "within_width",
+        "condition": "day_wood",
+        "light_scale": 1.0,
+        "support_base_m": 0.09,
+        "seed": 20261245,
+        "scene_sha256": "02f5cb1ab35298b8adde2fee040f40eae3ec7e2c00de7e89cc9cf6fb0d8f059b"
+      },
+      "requested_class": "carton",
+      "head_route": {
+        "contour_weights": "search_sim/assets/weights/office-5cls.pt",
+        "retention_report": "search_sim/assets/weights/heads.json"
+      },
+      "policy": "yolo_3head",
+      "ablation": "A1",
+      "close_effort_nm": 0.3,
+      "enable_relief_reclamp": false,
+      "preload_m": 0.005
+    }
+  ],
+  "hover_above_top_m": 0.035,
+  "max_servo_observations": 5,
+  "gui_cases": [
+    "M05",
+    "M08",
+    "M09"
+  ],
+  "close_effort_nm": 0.3,
+  "physics": {
+    "step_hz": 120,
+    "solver": "TGS",
+    "gazebo_dynamics": "source_mjcf_pads",
+    "gazebo_solver_hz": 960,
+    "position_iterations": 32,
+    "velocity_iterations": 8,
+    "mu": 0.65,
+    "mass_kg": 0.025,
+    "jaw_kp": 18,
+    "jaw_kd": 0.4,
+    "pad_stiffness_n_m": 8000,
+    "pad_damping_ns_m": 16
+  },
+  "mount_mode": "rigid_zero_offset",
+  "replicates": {
+    "M08": "M05"
+  },
+  "strategy": {
+    "friction_estimate": 0.6,
+    "qwen_verify_mode": "off",
+    "qwen_timeout_s": 2.5,
+    "stall_source": "base_vision",
+    "gripper_edge_source": "yolo",
+    "max_hold_s": 14.8,
+    "pre_lift_m": 0.015,
+    "min_frames": 2,
+    "fast_pass_min_ratio": 0.55,
+    "depth_pass_min": 0.55,
+    "depth_pass_max": 1.6,
+    "ik_margin_rad": 0.02,
+    "step_m": 0.004,
+    "preload_m": 0.005,
+    "preload_max_m": 0.009,
+    "minimum_width_m": 0.012,
+    "arm_velocity_scale": 0.75,
+    "arm_acceleration_scale": 0.75,
+    "gripper_stall_velocity_rad_s": 0.035,
+    "gripper_stall_timeout_s": 0.4,
+    "wrist_detector_mode": "yolo_contour",
+    "allow_red_fallback": false,
+    "calibrated_static_base": true,
+    "fused_rebound": true,
+    "enable_relief_reclamp": false,
+    "relief_lift_m": 0.004,
+    "align_tolerance_m": 0.004,
+    "max_preload_count": 1,
+    "direct_grasp_yaw_limit_deg": 35,
+    "gap_width_calibration": {
+      "source": "Isaac unloaded fixed wrist",
+      "sha256": "5ae70c41175942d24d27d960308de1382df58ac244ec57478975fffabcdd31da",
+      "width_m": [
+        0.0,
+        0.012,
+        0.03,
+        0.05,
+        0.075,
+        0.095,
+        0.11
+      ],
+      "gap_px": [
+        0.0,
+        17.131590248989056,
+        44.61892507984632,
+        76.95079774289088,
+        118.96625173043593,
+        155.0065744814649,
+        187.00027263059786
+      ]
+    },
+    "contour_weights": "search_sim/assets/weights/office-5cls.pt",
+    "retention_report": "search_sim/assets/weights/heads.json",
+    "empty_gap_px": 0.0,
+    "inference_cpu_threads": 2,
+    "contour_input_profile": "task"
+  },
+  "envelope": {
+    "parents": [
+      "M01",
+      "M02",
+      "M03",
+      "M04",
+      "M05",
+      "M09"
+    ],
+    "mu": [
+      0.45,
+      0.65,
+      0.9
+    ],
+    "mass_kg": [
+      0.025,
+      0.06,
+      0.12
+    ],
+    "yaw_deg": [
+      0,
+      15,
+      30,
+      45
+    ],
+    "pose_offsets_m": [
+      [
+        -0.005,
+        0.005
+      ],
+      [
+        0.005,
+        -0.005
+      ]
+    ],
+    "seed": 20261202
+  }
+}

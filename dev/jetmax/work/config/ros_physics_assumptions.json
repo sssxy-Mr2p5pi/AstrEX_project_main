@@ -1,0 +1,27 @@
+{
+  "schema": "jetmax.physics-assumptions.v1",
+  "extra_structural_collision_exclusions": [
+    {
+      "links": [
+        "arm_elbow_frame",
+        "arm_forearm_parallel"
+      ],
+      "reason": "Source Link4 elbow rocker and Link9 parallel bar share a real mechanical pivot across the open-tree URDF representation; their coarse pivot collision proxies overlap."
+    }
+  ],
+  "mimic_compliance": {
+    "damping_ratio": 1.0,
+    "passive_joint_armature_kg_m2": 0.001,
+    "reason": "Numerical regularization for almost-massless URDF computational frames; provisional simulation inertia, no added passive actuator or hardware claim.",
+    "natural_frequency_schema_value": 500.0,
+    "finite_relation_error_gate_rad": 0.03
+  },
+  "base_wheel_ground_contact": "filtered only for ideal_holonomic base; wheel/obstacle and arm/gripper/object contacts remain enabled",
+  "limits_changed": false,
+  "solver": {
+    "type": "PGS",
+    "position_iterations": 32,
+    "velocity_iterations": 8,
+    "reason": "Evaluate coupled-link velocity convergence without changing state or stop tolerances."
+  }
+}

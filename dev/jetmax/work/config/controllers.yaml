@@ -1,0 +1,39 @@
+/**:
+  ros__parameters:
+    use_sim_time: true
+/jetmax_sim/controller_manager:
+  ros__parameters:
+    update_rate: 100
+    use_sim_time: true
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    gripper_controller:
+      type: parallel_gripper_action_controller/GripperActionController
+/jetmax_sim/arm_controller:
+  ros__parameters:
+    joints:
+    - arm_base
+    - arm_shoulder
+    - arm_elbow
+    command_interfaces:
+    - position
+    state_interfaces:
+    - position
+    - velocity
+    allow_partial_joints_goal: false
+    constraints:
+      goal_time: 5.0
+      stopped_velocity_tolerance: 0.02
+/jetmax_sim/gripper_controller:
+  ros__parameters:
+    joint: gripper_drive
+    state_interfaces:
+    - position
+    - velocity
+    allow_stalling: true
+    stall_timeout: 1.0
+    stall_velocity_threshold: 0.01
+    goal_tolerance: 0.01
+    max_effort: 0.6

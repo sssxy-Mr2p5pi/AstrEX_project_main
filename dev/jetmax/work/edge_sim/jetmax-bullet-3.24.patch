@@ -1,0 +1,188 @@
+--- a/src/BulletDynamics/Featherstone/btMultiBody.cpp
++++ b/src/BulletDynamics/Featherstone/btMultiBody.cpp
+@@ -22,6 +22,48 @@
+  */
+ 
+ #include "btMultiBody.h"
++#include "btAstrexJetMaxPassive.h"
++#include <atomic>
++
++namespace astrexJetMax
++{
++static Parameters model;
++static std::atomic<bool> enabled{false};
++
++const Parameters *parameters()
++{
++    return enabled.load(std::memory_order_acquire) ? &model : nullptr;
++}
++
++// Called once, before the first Gazebo world exists. All values come from the MJCF.
++extern "C" void astrex_jetmax_passive_v1(double inertia, double tc, double ratio,
++                                          double low, double high, double width,
++                                          double midpoint, double power)
++{
++    model = {btScalar(inertia), btScalar(tc), btScalar(ratio), btScalar(low),
++             btScalar(high), btScalar(width), btScalar(midpoint), btScalar(power)};
++    enabled.store(true, std::memory_order_release);
++}
++
++void contactCompliance(btScalar distance, btScalar dt, btScalar inverseMass,
++                       btScalar &erp, btScalar &cfm)
++{
++    const auto *p = parameters();
++    if (!p || inverseMass <= 0) return;
++    const btScalar x = btMin(btScalar(1), btFabs(distance) / p->width);
++    const btScalar mid = p->midpoint;
++    const btScalar curve = x < mid ? mid * btPow(x / mid, p->power)
++        : 1 - (1 - mid) * btPow((1 - x) / (1 - mid), p->power);
++    const btScalar impedance = p->low + (p->high - p->low) * curve;
++    const btScalar scale = impedance / (p->high * p->timeConstant);
++    const btScalar damping = 2 * scale;
++    const btScalar stiffness = (scale / p->dampingRatio) * (scale / p->dampingRatio);
++    // Implicit spring/damper for this contact normal at its measured effective mass.
++    // The native multibody solver uses an inverse-mass regularizer after scaling by dt.
++    erp = dt * stiffness / (damping + dt * stiffness);
++    cfm = inverseMass / (dt * (damping + dt * stiffness));
++}
++}  // namespace astrexJetMax
+ #include "btMultiBodyLink.h"
+ #include "btMultiBodyLinkCollider.h"
+ #include "btMultiBodyJointFeedback.h"
+@@ -992,6 +1034,10 @@
+ 			{
+ 				const btSpatialForceVector &hDof2 = h[m_links[i].m_dofOffset + dof2];
+ 				D_row[dof2] = m_links[i].m_axes[dof].dot(hDof2);
++                // Reflected rotor inertia adds to this generalized coordinate only.
++                const auto *model = astrexJetMax::parameters();
++                if (dof == dof2 && model && m_links[i].m_userPtr == model)
++                    D_row[dof2] += model->armature;
+ 			}
+ 		}
+ 
+--- a/src/BulletDynamics/Featherstone/btMultiBodyDynamicsWorld.cpp
++++ b/src/BulletDynamics/Featherstone/btMultiBodyDynamicsWorld.cpp
+@@ -14,6 +14,7 @@
+ */
+ 
+ #include "btMultiBodyDynamicsWorld.h"
++#include "btAstrexJetMaxPassive.h"
+ #include "btMultiBodyConstraintSolver.h"
+ #include "btMultiBody.h"
+ #include "btMultiBodyLinkCollider.h"
+@@ -222,6 +223,8 @@
+ }
+ void btMultiBodyDynamicsWorld::solveConstraints(btContactSolverInfo& solverInfo)
+ {
++    if (astrexJetMax::parameters())
++        solverInfo.m_solverMode |= SOLVER_USE_2_FRICTION_DIRECTIONS | SOLVER_DISABLE_VELOCITY_DEPENDENT_FRICTION_DIRECTION;
+     solveExternalForces(solverInfo);
+     buildIslands();
+     solveInternalConstraints(solverInfo);
+@@ -663,12 +666,19 @@
+ 
+ void btMultiBodyDynamicsWorld::addMultiBodyConstraint(btMultiBodyConstraint* constraint)
+ {
+-	m_multiBodyConstraints.push_back(constraint);
++	// Harmonic creates each gear with the SDF follower as link A.
++    // Use Bullet's reserved user pointer so installed Gazebo keeps the same ABI.
++    const auto *model = astrexJetMax::parameters();
++    if (model && constraint->getConstraintType() == MULTIBODY_CONSTRAINT_GEAR)
++        constraint->getMultiBodyA()->getLink(constraint->getLinkA()).m_userPtr = model;
++    m_multiBodyConstraints.push_back(constraint);
+ }
+ 
+ void btMultiBodyDynamicsWorld::removeMultiBodyConstraint(btMultiBodyConstraint* constraint)
+ {
+-	m_multiBodyConstraints.remove(constraint);
++	if (astrexJetMax::parameters() && constraint->getConstraintType() == MULTIBODY_CONSTRAINT_GEAR)
++        constraint->getMultiBodyA()->getLink(constraint->getLinkA()).m_userPtr = nullptr;
++    m_multiBodyConstraints.remove(constraint);
+ }
+ 
+ void btMultiBodyDynamicsWorld::debugDrawMultiBodyConstraint(btMultiBodyConstraint* constraint)
+--- a/src/BulletDynamics/Featherstone/btMultiBodyJointLimitConstraint.cpp
++++ b/src/BulletDynamics/Featherstone/btMultiBodyJointLimitConstraint.cpp
+@@ -16,13 +16,15 @@
+ ///This file was written by Erwin Coumans
+ 
+ #include "btMultiBodyJointLimitConstraint.h"
++#include "btAstrexJetMaxPassive.h"
+ #include "btMultiBody.h"
+ #include "btMultiBodyLinkCollider.h"
+ #include "BulletCollision/CollisionDispatch/btCollisionObject.h"
+ 
+ btMultiBodyJointLimitConstraint::btMultiBodyJointLimitConstraint(btMultiBody* body, int link, btScalar lower, btScalar upper)
+ 	//:btMultiBodyConstraint(body,0,link,-1,2,true),
+-	: btMultiBodyConstraint(body, body, link, body->getLink(link).m_parent, 2, true, MULTIBODY_CONSTRAINT_LIMIT),
++	: btMultiBodyConstraint(body, body, link, body->getLink(link).m_parent,
++          (astrexJetMax::parameters() && body->getLink(link).m_jointFriction > 0) ? 3 : 2, true, MULTIBODY_CONSTRAINT_LIMIT),
+ 	  m_lowerBound(lower),
+ 	  m_upperBound(upper)
+ {
+@@ -42,6 +44,7 @@
+ 	// row 1: the upper bound
+ 	//jacobianA(1)[offset] = -1;
+ 	jacobianB(1)[offset] = -1;
++    if (getNumRows() == 3) jacobianA(2)[offset] = 1;
+ 
+ 	m_numDofsFinalized = m_jacSizeBoth;
+ }
+@@ -106,7 +109,18 @@
+ 	// row 1: the upper bound
+ 	setPosition(1, m_upperBound - m_bodyA->getJointPos(m_linkA));
+ 
+-	for (int row = 0; row < getNumRows(); row++)
++	// Coulomb dry friction is a passive, bounded impulse along the joint coordinate.
++    if (getNumRows() == 3)
++    {
++        const btScalar bound = m_bodyA->getLink(m_linkA).m_jointFriction * infoGlobal.m_timeStep;
++        const btVector3 zero(0, 0, 0);
++        btMultiBodySolverConstraint& row = constraintRows.expandNonInitializing();
++        fillMultiBodyConstraint(row, data, jacobianA(2), jacobianB(2), zero, zero, zero, zero,
++                                0, infoGlobal, -bound, bound);
++        row.m_orgConstraint = this;
++        row.m_orgDofIndex = 2;
++    }
++    for (int row = 0; row < 2; row++)
+ 	{
+ 		btScalar penetration = getPosition(row);
+ 
+--- a/src/BulletDynamics/Featherstone/btMultiBodyConstraintSolver.cpp
++++ b/src/BulletDynamics/Featherstone/btMultiBodyConstraintSolver.cpp
+@@ -14,6 +14,7 @@
+ */
+ 
+ #include "btMultiBodyConstraintSolver.h"
++#include "btAstrexJetMaxPassive.h"
+ #include "BulletCollision/NarrowPhaseCollision/btPersistentManifold.h"
+ #include "btMultiBodyLinkCollider.h"
+ 
+@@ -704,7 +705,9 @@
+ 			}
+ 		}
+ 
+-		btScalar d = denom0 + denom1 + cfm;
++		if (!isFriction)
++            astrexJetMax::contactCompliance(cp.getDistance(), infoGlobal.m_timeStep, denom0 + denom1, erp, cfm);
++        btScalar d = denom0 + denom1 + cfm;
+ 		if (d > SIMD_EPSILON)
+ 		{
+ 			solverConstraint.m_jacDiagABInv = relaxation / (d);
+--- /dev/null
++++ b/src/BulletDynamics/Featherstone/btAstrexJetMaxPassive.h
+@@ -0,0 +1,14 @@
++// AstrEX JetMax model extension for Bullet 3.24. Private to the edge worker.
++#pragma once
++#include "LinearMath/btScalar.h"
++
++namespace astrexJetMax
++{
++struct Parameters
++{
++    btScalar armature, timeConstant, dampingRatio, low, high, width, midpoint, power;
++};
++const Parameters *parameters();
++void contactCompliance(btScalar distance, btScalar dt, btScalar inverseMass,
++                       btScalar &erp, btScalar &cfm);
++}

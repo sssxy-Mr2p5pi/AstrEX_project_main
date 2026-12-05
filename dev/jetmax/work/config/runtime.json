@@ -1,0 +1,11 @@
+{
+  "scene_name": "jetmax_mecanum_lab",
+  "ros_domain_id": 71,
+  "ros_namespace": "/jetmax_sim",
+  "base_model": "ideal_holonomic",
+  "render_hz": 30,
+  "physics_hz": 120,
+  "gui_required": true,
+  "motion_requires_user_model_acceptance": true,
+  "model_approval": "../evidence/s2/gui_approval.json"
+}

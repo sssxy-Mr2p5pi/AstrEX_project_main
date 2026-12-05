@@ -1,0 +1,646 @@
+/jetmax_sim/move_group:
+  ros__parameters:
+    robot_description: "<robot name=\"jetmax_mecanum_lab\">\n  <link name=\"base_link\"\
+      >\n    <inertial>\n      <origin xyz=\"0 0 0.084\" rpy=\"0 0 0\" />\n      <mass\
+      \ value=\"2.0\" />\n      <inertia ixx=\"0.005341666666666666\" iyy=\"0.0139875\"\
+      \ izz=\"0.015654166666666667\" ixy=\"0\" ixz=\"0\" iyz=\"0\" />\n    </inertial>\n\
+      \    <visual>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <geometry>\n\
+      \        <mesh filename=\"file:///home/sssxy/Projects/AstrEX_worktrees/jetmax-ros2-isaac/dev/jetmax/work/models/jetmax_composite/meshes/base_link.stl\"\
+      \ scale=\"0.91 0.7 0.93\" />\n      </geometry>\n      <material name=\"\">\n\
+      \        <color rgba=\"0.16 0.38 0.24 1\" />\n      </material>\n    </visual>\n\
+      \    <collision>\n      <origin xyz=\"0 0 0.084\" rpy=\"0 0 0\" />\n      <geometry>\n\
+      \        <box size=\"0.27 0.145 0.105\" />\n      </geometry>\n    </collision>\n\
+      \  </link>\n  <link name=\"wheel_fl_link\">\n    <inertial>\n      <origin xyz=\"\
+      0 0 0\" rpy=\"0 0 0\" />\n      <mass value=\"0.1\" />\n      <inertia ixx=\"\
+      9.093541666666667e-05\" iyy=\"0.0001552041666666667\" izz=\"9.093541666666667e-05\"\
+      \ ixy=\"0\" ixz=\"0\" iyz=\"0\" />\n    </inertial>\n    <visual>\n      <origin\
+      \ xyz=\"0 0.020835 0\" rpy=\"-1.5707963267949 0 0\" />\n      <geometry>\n \
+      \       <mesh filename=\"file:///home/sssxy/Projects/AstrEX_worktrees/jetmax-ros2-isaac/dev/jetmax/work/models/jetmax_composite/meshes/wheel_left_front_link.stl\"\
+      \ scale=\"0.98469387755102 0.98469387755102 1\" />\n      </geometry>\n    \
+      \  <material name=\"\">\n        <color rgba=\"0.08 0.08 0.09 1\" />\n     \
+      \ </material>\n    </visual>\n    <collision>\n      <origin xyz=\"0 0 0\" rpy=\"\
+      -1.5707963267949 0 0\" />\n      <geometry>\n        <cylinder radius=\".04825\"\
+      \ length=\".04\" />\n      </geometry>\n    </collision>\n  </link>\n  <joint\
+      \ name=\"wheel_fl\" type=\"continuous\">\n    <parent link=\"base_link\" />\n\
+      \    <child link=\"wheel_fl_link\" />\n    <origin xyz=\"0.103 0.097 0.04325\"\
+      \ rpy=\"0 0 0\" />\n    <axis xyz=\"0 1 0\" />\n    <limit velocity=\"8.0\"\
+      \ effort=\"1.0\" />\n    <dynamics damping=\".05\" friction=\".01\" />\n  </joint>\n\
+      \  <link name=\"wheel_fr_link\">\n    <inertial>\n      <origin xyz=\"0 0 0\"\
+      \ rpy=\"0 0 0\" />\n      <mass value=\"0.1\" />\n      <inertia ixx=\"9.093541666666667e-05\"\
+      \ iyy=\"0.0001552041666666667\" izz=\"9.093541666666667e-05\" ixy=\"0\" ixz=\"\
+      0\" iyz=\"0\" />\n    </inertial>\n    <visual>\n      <origin xyz=\"0 -0.020835\
+      \ 0\" rpy=\"-1.5707963267949 0 0\" />\n      <geometry>\n        <mesh filename=\"\
+      file:///home/sssxy/Projects/AstrEX_worktrees/jetmax-ros2-isaac/dev/jetmax/work/models/jetmax_composite/meshes/wheel_right_front_link.stl\"\
+      \ scale=\"0.98469387755102 0.98469387755102 1\" />\n      </geometry>\n    \
+      \  <material name=\"\">\n        <color rgba=\"0.08 0.08 0.09 1\" />\n     \
+      \ </material>\n    </visual>\n    <collision>\n      <origin xyz=\"0 0 0\" rpy=\"\
+      -1.5707963267949 0 0\" />\n      <geometry>\n        <cylinder radius=\".04825\"\
+      \ length=\".04\" />\n      </geometry>\n    </collision>\n  </link>\n  <joint\
+      \ name=\"wheel_fr\" type=\"continuous\">\n    <parent link=\"base_link\" />\n\
+      \    <child link=\"wheel_fr_link\" />\n    <origin xyz=\"0.103 -0.097 0.04325\"\
+      \ rpy=\"0 0 0\" />\n    <axis xyz=\"0 1 0\" />\n    <limit velocity=\"8.0\"\
+      \ effort=\"1.0\" />\n    <dynamics damping=\".05\" friction=\".01\" />\n  </joint>\n\
+      \  <link name=\"wheel_rl_link\">\n    <inertial>\n      <origin xyz=\"0 0 0\"\
+      \ rpy=\"0 0 0\" />\n      <mass value=\"0.1\" />\n      <inertia ixx=\"9.093541666666667e-05\"\
+      \ iyy=\"0.0001552041666666667\" izz=\"9.093541666666667e-05\" ixy=\"0\" ixz=\"\
+      0\" iyz=\"0\" />\n    </inertial>\n    <visual>\n      <origin xyz=\"0 0.020835\
+      \ 0\" rpy=\"-1.5707963267949 0 0\" />\n      <geometry>\n        <mesh filename=\"\
+      file:///home/sssxy/Projects/AstrEX_worktrees/jetmax-ros2-isaac/dev/jetmax/work/models/jetmax_composite/meshes/wheel_left_back_link.stl\"\
+      \ scale=\"0.98469387755102 0.98469387755102 1\" />\n      </geometry>\n    \
+      \  <material name=\"\">\n        <color rgba=\"0.08 0.08 0.09 1\" />\n     \
+      \ </material>\n    </visual>\n    <collision>\n      <origin xyz=\"0 0 0\" rpy=\"\
+      -1.5707963267949 0 0\" />\n      <geometry>\n        <cylinder radius=\".04825\"\
+      \ length=\".04\" />\n      </geometry>\n    </collision>\n  </link>\n  <joint\
+      \ name=\"wheel_rl\" type=\"continuous\">\n    <parent link=\"base_link\" />\n\
+      \    <child link=\"wheel_rl_link\" />\n    <origin xyz=\"-0.103 0.097 0.04325\"\
+      \ rpy=\"0 0 0\" />\n    <axis xyz=\"0 1 0\" />\n    <limit velocity=\"8.0\"\
+      \ effort=\"1.0\" />\n    <dynamics damping=\".05\" friction=\".01\" />\n  </joint>\n\
+      \  <link name=\"wheel_rr_link\">\n    <inertial>\n      <origin xyz=\"0 0 0\"\
+      \ rpy=\"0 0 0\" />\n      <mass value=\"0.1\" />\n      <inertia ixx=\"9.093541666666667e-05\"\
+      \ iyy=\"0.0001552041666666667\" izz=\"9.093541666666667e-05\" ixy=\"0\" ixz=\"\
+      0\" iyz=\"0\" />\n    </inertial>\n    <visual>\n      <origin xyz=\"0 -0.020835\
+      \ 0\" rpy=\"-1.5707963267949 0 0\" />\n      <geometry>\n        <mesh filename=\"\
+      file:///home/sssxy/Projects/AstrEX_worktrees/jetmax-ros2-isaac/dev/jetmax/work/models/jetmax_composite/meshes/wheel_right_back_link.stl\"\
+      \ scale=\"0.98469387755102 0.98469387755102 1\" />\n      </geometry>\n    \
+      \  <material name=\"\">\n        <color rgba=\"0.08 0.08 0.09 1\" />\n     \
+      \ </material>\n    </visual>\n    <collision>\n      <origin xyz=\"0 0 0\" rpy=\"\
+      -1.5707963267949 0 0\" />\n      <geometry>\n        <cylinder radius=\".04825\"\
+      \ length=\".04\" />\n      </geometry>\n    </collision>\n  </link>\n  <joint\
+      \ name=\"wheel_rr\" type=\"continuous\">\n    <parent link=\"base_link\" />\n\
+      \    <child link=\"wheel_rr_link\" />\n    <origin xyz=\"-0.103 -0.097 0.04325\"\
+      \ rpy=\"0 0 0\" />\n    <axis xyz=\"0 1 0\" />\n    <limit velocity=\"8.0\"\
+      \ effort=\"1.0\" />\n    <dynamics damping=\".05\" friction=\".01\" />\n  </joint>\n\
+      \  <link name=\"arm_mount\">\n    <inertial>\n      <origin xyz=\"0 0 0.0321365\"\
+      \ rpy=\"0 0 0\" />\n      <mass value=\"0.22\" />\n      <inertia ixx=\"0.00022423533969833333\"\
+      \ iyy=\"0.00022423533969833333\" izz=\"0.000297\" ixy=\"0\" ixz=\"0\" iyz=\"\
+      0\" />\n    </inertial>\n    <visual>\n      <origin xyz=\"0 0 0.0321365\" rpy=\"\
+      0 0 0\" />\n      <geometry>\n        <cylinder radius=\".045\" length=\".064273\"\
+      \ />\n      </geometry>\n      <material name=\"\">\n        <color rgba=\"\
+      0.15 0.2 0.25 1\" />\n      </material>\n    </visual>\n    <collision>\n  \
+      \    <origin xyz=\"0 0 0.0321365\" rpy=\"0 0 0\" />\n      <geometry>\n    \
+      \    <cylinder radius=\".045\" length=\".064273\" />\n      </geometry>\n  \
+      \  </collision>\n  </link>\n  <joint name=\"arm_mount_fixed\" type=\"fixed\"\
+      >\n    <parent link=\"base_link\" />\n    <child link=\"arm_mount\" />\n   \
+      \ <origin xyz=\"0 0 0.15\" rpy=\"0 0 0\" />\n  </joint>\n  <link name=\"arm_rotor\"\
+      >\n    <inertial>\n      <origin xyz=\"0 0 0.018\" rpy=\"0 0 0\" />\n      <mass\
+      \ value=\"0.18\" />\n      <inertia ixx=\"9.75e-05\" iyy=\"0.00011999999999999999\"\
+      \ izz=\"0.00016950000000000003\" ixy=\"0\" ixz=\"0\" iyz=\"0\" />\n    </inertial>\n\
+      \    <visual>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 1.5707963267949\" />\n\
+      \      <geometry>\n        <mesh filename=\"file:///home/sssxy/Projects/AstrEX_worktrees/jetmax-ros2-isaac/dev/jetmax/work/models/jetmax_composite/meshes/Link1.STL\"\
+      \ scale=\"1 1 1\" />\n      </geometry>\n      <material name=\"\">\n      \
+      \  <color rgba=\"0.12 0.55 0.18 1\" />\n      </material>\n    </visual>\n \
+      \   <collision>\n      <origin xyz=\"0 0 0.018\" rpy=\"0 0 0\" />\n      <geometry>\n\
+      \        <cylinder radius=\".042\" length=\".04\" />\n      </geometry>\n  \
+      \  </collision>\n    <visual>\n      <origin xyz=\"0.00814 -0.035 0.020127\"\
+      \ rpy=\"0 0 0\" />\n      <geometry>\n        <box size=\"0.032 0.025 0.039\"\
+      \ />\n      </geometry>\n      <material name=\"\">\n        <color rgba=\"\
+      0.08 0.085 0.09 1\" />\n      </material>\n    </visual>\n    <visual>\n   \
+      \   <origin xyz=\"0.00814 0.035 0.020127\" rpy=\"0 0 0\" />\n      <geometry>\n\
+      \        <box size=\"0.032 0.025 0.039\" />\n      </geometry>\n      <material\
+      \ name=\"\">\n        <color rgba=\"0.08 0.085 0.09 1\" />\n      </material>\n\
+      \    </visual>\n  </link>\n  <joint name=\"arm_base\" type=\"revolute\">\n \
+      \   <parent link=\"arm_mount\" />\n    <child link=\"arm_rotor\" />\n    <origin\
+      \ xyz=\"0 0 0.064273\" rpy=\"0 0 0\" />\n    <axis xyz=\"0 0 1\" />\n    <limit\
+      \ velocity=\"0.6\" effort=\"3.0\" lower=\"-2.0943951023931953\" upper=\"2.0943951023931953\"\
+      \ />\n    <dynamics damping=\".05\" friction=\".01\" />\n  </joint>\n  <link\
+      \ name=\"arm_upper\">\n    <inertial>\n      <origin xyz=\"0 0.00336 0.0642\"\
+      \ rpy=\"0 0 0\" />\n      <mass value=\"0.12\" />\n      <inertia ixx=\"0.00016711559999999998\"\
+      \ iyy=\"0.00016742559999999998\" izz=\"4.81e-06\" ixy=\"0\" ixz=\"0\" iyz=\"\
+      0\" />\n    </inertial>\n    <visual>\n      <origin xyz=\"0 -0.0041395 0\"\
+      \ rpy=\"0 0 1.5707963267949\" />\n      <geometry>\n        <mesh filename=\"\
+      file:///home/sssxy/Projects/AstrEX_worktrees/jetmax-ros2-isaac/dev/jetmax/work/models/jetmax_composite/meshes/Link2.STL\"\
+      \ scale=\"1 1 1\" />\n      </geometry>\n      <material name=\"\">\n      \
+      \  <color rgba=\"0.12 0.55 0.18 1\" />\n      </material>\n    </visual>\n \
+      \   <collision>\n      <origin xyz=\"0 0.00336 0.0642\" rpy=\"0 0 0\" />\n \
+      \     <geometry>\n        <box size=\"0.014 0.01 0.116\" />\n      </geometry>\n\
+      \    </collision>\n    <visual>\n      <origin xyz=\"0 0.002 0\" rpy=\"1.5707963267949\
+      \ 0 0\" />\n      <geometry>\n        <cylinder radius=\"0.012\" length=\"0.008\"\
+      \ />\n      </geometry>\n      <material name=\"\">\n        <color rgba=\"\
+      0.65 0.67 0.69 1\" />\n      </material>\n    </visual>\n    <visual>\n    \
+      \  <origin xyz=\"0 0.002 0.1284\" rpy=\"1.5707963267949 0 0\" />\n      <geometry>\n\
+      \        <cylinder radius=\"0.012\" length=\"0.008\" />\n      </geometry>\n\
+      \      <material name=\"\">\n        <color rgba=\"0.65 0.67 0.69 1\" />\n \
+      \     </material>\n    </visual>\n  </link>\n  <joint name=\"arm_shoulder\"\
+      \ type=\"revolute\">\n    <parent link=\"arm_rotor\" />\n    <child link=\"\
+      arm_upper\" />\n    <origin xyz=\"0.00814 0 0.020127\" rpy=\"0 0 0\" />\n  \
+      \  <axis xyz=\"0 1 0\" />\n    <limit velocity=\"0.5\" effort=\"3.0\" lower=\"\
+      -0.8377580409572782\" upper=\"1.2\" />\n    <dynamics damping=\".05\" friction=\"\
+      .01\" />\n  </joint>\n  <link name=\"arm_elbow_frame\">\n    <inertial>\n  \
+      \    <origin xyz=\"0 0.0257 0.012\" rpy=\"0 0 0\" />\n      <mass value=\"0.025\"\
+      \ />\n      <inertia ixx=\"1.354166666666667e-06\" iyy=\"1.4635416666666667e-05\"\
+      \ izz=\"1.3385416666666667e-05\" ixy=\"0\" ixz=\"0\" iyz=\"0\" />\n    </inertial>\n\
+      \    <visual>\n      <origin xyz=\"0 0.0281675 8e-05\" rpy=\"0 0 1.5707963267949\"\
+      \ />\n      <geometry>\n        <mesh filename=\"file:///home/sssxy/Projects/AstrEX_worktrees/jetmax-ros2-isaac/dev/jetmax/work/models/jetmax_composite/meshes/Link4.STL\"\
+      \ scale=\"1 1 1\" />\n      </geometry>\n      <material name=\"\">\n      \
+      \  <color rgba=\"0.12 0.55 0.18 1\" />\n      </material>\n    </visual>\n \
+      \   <collision>\n      <origin xyz=\"0 0.0256675 0.012\" rpy=\"0 0 0\" />\n\
+      \      <geometry>\n        <box size=\"0.076 0.005 0.022\" />\n      </geometry>\n\
+      \    </collision>\n  </link>\n  <joint name=\"shoulder_level\" type=\"revolute\"\
+      >\n    <parent link=\"arm_upper\" />\n    <child link=\"arm_elbow_frame\" />\n\
+      \    <origin xyz=\"0 0 0.1284\" rpy=\"0 0 0\" />\n    <axis xyz=\"0 1 0\" />\n\
+      \    <limit velocity=\"0.5\" effort=\"3.0\" lower=\"-1.2\" upper=\"0.8377580409572782\"\
+      \ />\n    <dynamics damping=\".05\" friction=\".01\" />\n    <mimic joint=\"\
+      arm_shoulder\" multiplier=\"-1\" offset=\"0\" />\n  </joint>\n  <link name=\"\
+      arm_forearm\">\n    <inertial>\n      <origin xyz=\"0.069 0.004 0.005\" rpy=\"\
+      0 0 0\" />\n      <mass value=\"0.1\" />\n      <inertia ixx=\"7.108333333333334e-06\"\
+      \ iyy=\"0.00016140000000000005\" izz=\"0.00016310833333333332\" ixy=\"0\" ixz=\"\
+      0\" iyz=\"0\" />\n    </inertial>\n    <visual>\n      <origin xyz=\"0 -0.0075277\
+      \ 0\" rpy=\"0 0 1.5707963267949\" />\n      <geometry>\n        <mesh filename=\"\
+      file:///home/sssxy/Projects/AstrEX_worktrees/jetmax-ros2-isaac/dev/jetmax/work/models/jetmax_composite/meshes/Link3.STL\"\
+      \ scale=\"1 1 1\" />\n      </geometry>\n      <material name=\"\">\n      \
+      \  <color rgba=\"0.12 0.55 0.18 1\" />\n      </material>\n    </visual>\n \
+      \   <collision>\n      <origin xyz=\"0.069 0.004 0.005\" rpy=\"0 0 0\" />\n\
+      \      <geometry>\n        <box size=\"0.13 0.014 0.016\" />\n      </geometry>\n\
+      \    </collision>\n    <visual>\n      <origin xyz=\"0 0.004 0\" rpy=\"1.5707963267949\
+      \ 0 0\" />\n      <geometry>\n        <cylinder radius=\"0.01\" length=\"0.025\"\
+      \ />\n      </geometry>\n      <material name=\"\">\n        <color rgba=\"\
+      0.65 0.67 0.69 1\" />\n      </material>\n    </visual>\n    <visual>\n    \
+      \  <origin xyz=\"0.138 0.004 0\" rpy=\"1.5707963267949 0 0\" />\n      <geometry>\n\
+      \        <cylinder radius=\"0.01\" length=\"0.025\" />\n      </geometry>\n\
+      \      <material name=\"\">\n        <color rgba=\"0.65 0.67 0.69 1\" />\n \
+      \     </material>\n    </visual>\n  </link>\n  <joint name=\"arm_elbow\" type=\"\
+      revolute\">\n    <parent link=\"arm_elbow_frame\" />\n    <child link=\"arm_forearm\"\
+      \ />\n    <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n    <axis xyz=\"0 1 0\" />\n\
+      \    <limit velocity=\"0.6\" effort=\"2.0\" lower=\"-0.12566370614359174\" upper=\"\
+      1.35\" />\n    <dynamics damping=\".05\" friction=\".01\" />\n  </joint>\n \
+      \ <link name=\"arm_wrist_level\">\n    <inertial>\n      <origin xyz=\"0 0 0\"\
+      \ rpy=\"0 0 0\" />\n      <mass value=\"0.035\" />\n      <inertia ixx=\"4.517916666666667e-06\"\
+      \ iyy=\"2.7679166666666673e-06\" izz=\"5.395833333333334e-06\" ixy=\"0\" ixz=\"\
+      0\" iyz=\"0\" />\n    </inertial>\n    <visual>\n      <origin xyz=\"0 0 0\"\
+      \ rpy=\"0 0 0\" />\n      <geometry>\n        <box size=\"0.025 0.035 0.018\"\
+      \ />\n      </geometry>\n      <material name=\"\">\n        <color rgba=\"\
+      0.15 0.2 0.25 1\" />\n      </material>\n    </visual>\n    <collision>\n  \
+      \    <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <geometry>\n        <box\
+      \ size=\"0.025 0.035 0.018\" />\n      </geometry>\n    </collision>\n    <visual>\n\
+      \      <origin xyz=\"0.017061 0.0241673 0.0122465\" rpy=\"0 -0.622577064884731\
+      \ 0\" />\n      <geometry>\n        <box size=\"0.0420025943603487 0.006 0.01\"\
+      \ />\n      </geometry>\n      <material name=\"\">\n        <color rgba=\"\
+      0.12 0.55 0.18 1\" />\n      </material>\n    </visual>\n    <visual>\n    \
+      \  <origin xyz=\"0 0.012 0\" rpy=\"0 0 0\" />\n      <geometry>\n        <box\
+      \ size=\"0.012 0.03 0.01\" />\n      </geometry>\n      <material name=\"\"\
+      >\n        <color rgba=\"0.12 0.55 0.18 1\" />\n      </material>\n    </visual>\n\
+      \    <collision>\n      <origin xyz=\"0.017061 0.0241673 0.0122465\" rpy=\"\
+      0 -0.622577064884731 0\" />\n      <geometry>\n        <box size=\"0.0420025943603487\
+      \ 0.006 0.01\" />\n      </geometry>\n    </collision>\n    <collision>\n  \
+      \    <origin xyz=\"0 0.012 0\" rpy=\"0 0 0\" />\n      <geometry>\n        <box\
+      \ size=\"0.012 0.03 0.01\" />\n      </geometry>\n    </collision>\n    <visual>\n\
+      \      <origin xyz=\"0.034122 0.0241673 0.024493\" rpy=\"1.5707963267949 0 0\"\
+      \ />\n      <geometry>\n        <cylinder radius=\"0.009\" length=\"0.01\" />\n\
+      \      </geometry>\n      <material name=\"\">\n        <color rgba=\"0.65 0.67\
+      \ 0.69 1\" />\n      </material>\n    </visual>\n  </link>\n  <joint name=\"\
+      forearm_level\" type=\"revolute\">\n    <parent link=\"arm_forearm\" />\n  \
+      \  <child link=\"arm_wrist_level\" />\n    <origin xyz=\"0.138 0 0\" rpy=\"\
+      0 0 0\" />\n    <axis xyz=\"0 1 0\" />\n    <limit velocity=\"0.6\" effort=\"\
+      2.0\" lower=\"-1.35\" upper=\"0.12566370614359174\" />\n    <dynamics damping=\"\
+      .05\" friction=\".01\" />\n    <mimic joint=\"arm_elbow\" multiplier=\"-1\"\
+      \ offset=\"0\" />\n  </joint>\n  <link name=\"arm_upper_rear\">\n    <inertial>\n\
+      \      <origin xyz=\"0 0.003 0.0642\" rpy=\"0 0 0\" />\n      <mass value=\"\
+      0.035\" />\n      <inertia ixx=\"4.8190800000000006e-05\" iyy=\"4.865746666666667e-05\"\
+      \ izz=\"6.766666666666668e-07\" ixy=\"0\" ixz=\"0\" iyz=\"0\" />\n    </inertial>\n\
+      \    <visual>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 1.5707963267949\" />\n\
+      \      <geometry>\n        <mesh filename=\"file:///home/sssxy/Projects/AstrEX_worktrees/jetmax-ros2-isaac/dev/jetmax/work/models/jetmax_composite/meshes/Link5.STL\"\
+      \ scale=\"1 1 1\" />\n      </geometry>\n      <material name=\"\">\n      \
+      \  <color rgba=\"0.12 0.55 0.18 1\" />\n      </material>\n    </visual>\n \
+      \   <collision>\n      <origin xyz=\"0 0.003 0.0642\" rpy=\"0 0 0\" />\n   \
+      \   <geometry>\n        <box size=\"0.014 0.006 0.116\" />\n      </geometry>\n\
+      \    </collision>\n  </link>\n  <joint name=\"upper_rear_follow\" type=\"revolute\"\
+      >\n    <parent link=\"arm_rotor\" />\n    <child link=\"arm_upper_rear\" />\n\
+      \    <origin xyz=\"-0.026256 0.018067 0.044437\" rpy=\"0 0 0\" />\n    <axis\
+      \ xyz=\"0 1 0\" />\n    <limit velocity=\"0.5\" effort=\"3.0\" lower=\"-0.8377580409572782\"\
+      \ upper=\"1.2\" />\n    <dynamics damping=\".05\" friction=\".01\" />\n    <mimic\
+      \ joint=\"arm_shoulder\" multiplier=\"1\" offset=\"0\" />\n  </joint>\n  <link\
+      \ name=\"arm_elbow_crank\">\n    <inertial>\n      <origin xyz=\"-0.0216 -0.00325\
+      \ 0\" rpy=\"0 0 0\" />\n      <mass value=\"0.025\" />\n      <inertia ixx=\"\
+      3.75e-07\" iyy=\"4.188e-06\" izz=\"3.963e-06\" ixy=\"0\" ixz=\"0\" iyz=\"0\"\
+      \ />\n    </inertial>\n    <visual>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 1.5707963267949\"\
+      \ />\n      <geometry>\n        <mesh filename=\"file:///home/sssxy/Projects/AstrEX_worktrees/jetmax-ros2-isaac/dev/jetmax/work/models/jetmax_composite/meshes/Link6.STL\"\
+      \ scale=\"1 1 1\" />\n      </geometry>\n      <material name=\"\">\n      \
+      \  <color rgba=\"0.12 0.55 0.18 1\" />\n      </material>\n    </visual>\n \
+      \   <collision>\n      <origin xyz=\"-0.0216 -0.00325 0\" rpy=\"0 0 0\" />\n\
+      \      <geometry>\n        <box size=\"0.0432 0.006 0.012\" />\n      </geometry>\n\
+      \    </collision>\n    <visual>\n      <origin xyz=\"0 -0.008 0\" rpy=\"1.5707963267949\
+      \ 0 0\" />\n      <geometry>\n        <cylinder radius=\"0.012\" length=\"0.008\"\
+      \ />\n      </geometry>\n      <material name=\"\">\n        <color rgba=\"\
+      0.65 0.67 0.69 1\" />\n      </material>\n    </visual>\n  </link>\n  <joint\
+      \ name=\"elbow_crank_follow\" type=\"revolute\">\n    <parent link=\"arm_rotor\"\
+      \ />\n    <child link=\"arm_elbow_crank\" />\n    <origin xyz=\"0.00814 -0.0060277\
+      \ 0.020127\" rpy=\"0 0 0\" />\n    <axis xyz=\"0 1 0\" />\n    <limit velocity=\"\
+      0.6\" effort=\"2.0\" lower=\"-0.12566370614359174\" upper=\"1.35\" />\n    <dynamics\
+      \ damping=\".05\" friction=\".01\" />\n    <mimic joint=\"arm_elbow\" multiplier=\"\
+      1\" offset=\"0\" />\n  </joint>\n  <link name=\"arm_crank_level_frame\">\n \
+      \   <inertial>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <mass value=\"\
+      0.001\" />\n      <inertia ixx=\"6.666666666666667e-10\" iyy=\"6.666666666666667e-10\"\
+      \ izz=\"6.666666666666667e-10\" ixy=\"0\" ixz=\"0\" iyz=\"0\" />\n    </inertial>\n\
+      \  </link>\n  <joint name=\"crank_level\" type=\"revolute\">\n    <parent link=\"\
+      arm_elbow_crank\" />\n    <child link=\"arm_crank_level_frame\" />\n    <origin\
+      \ xyz=\"-0.0432 0 0\" rpy=\"0 0 0\" />\n    <axis xyz=\"0 1 0\" />\n    <limit\
+      \ velocity=\"0.6\" effort=\"2.0\" lower=\"-1.35\" upper=\"0.12566370614359174\"\
+      \ />\n    <dynamics damping=\".05\" friction=\".01\" />\n    <mimic joint=\"\
+      arm_elbow\" multiplier=\"-1\" offset=\"0\" />\n  </joint>\n  <link name=\"arm_transfer_bar\"\
+      >\n    <inertial>\n      <origin xyz=\"0 0.0031 0.0642\" rpy=\"0 0 0\" />\n\
+      \      <mass value=\"0.035\" />\n      <inertia ixx=\"4.8190800000000006e-05\"\
+      \ iyy=\"4.850579999999999e-05\" izz=\"5.250000000000001e-07\" ixy=\"0\" ixz=\"\
+      0\" iyz=\"0\" />\n    </inertial>\n    <visual>\n      <origin xyz=\"0 0 0\"\
+      \ rpy=\"0 0 1.5707963267949\" />\n      <geometry>\n        <mesh filename=\"\
+      file:///home/sssxy/Projects/AstrEX_worktrees/jetmax-ros2-isaac/dev/jetmax/work/models/jetmax_composite/meshes/Link7.STL\"\
+      \ scale=\"1 1 1\" />\n      </geometry>\n      <material name=\"\">\n      \
+      \  <color rgba=\"0.12 0.55 0.18 1\" />\n      </material>\n    </visual>\n \
+      \   <collision>\n      <origin xyz=\"0 0.0031 0.0642\" rpy=\"0 0 0\" />\n  \
+      \    <geometry>\n        <box size=\"0.012 0.006 0.116\" />\n      </geometry>\n\
+      \    </collision>\n  </link>\n  <joint name=\"transfer_bar_follow\" type=\"\
+      revolute\">\n    <parent link=\"arm_crank_level_frame\" />\n    <child link=\"\
+      arm_transfer_bar\" />\n    <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n    <axis\
+      \ xyz=\"0 1 0\" />\n    <limit velocity=\"0.5\" effort=\"3.0\" lower=\"-0.8377580409572782\"\
+      \ upper=\"1.2\" />\n    <dynamics damping=\".05\" friction=\".01\" />\n    <mimic\
+      \ joint=\"arm_shoulder\" multiplier=\"1\" offset=\"0\" />\n  </joint>\n  <link\
+      \ name=\"arm_forearm_parallel\">\n    <inertial>\n      <origin xyz=\"-0.069\
+      \ -0.003 0\" rpy=\"0 0 0\" />\n      <mass value=\"0.035\" />\n      <inertia\
+      \ ixx=\"5.250000000000001e-07\" iyy=\"5.5965000000000004e-05\" izz=\"5.565000000000002e-05\"\
+      \ ixy=\"0\" ixz=\"0\" iyz=\"0\" />\n    </inertial>\n    <visual>\n      <origin\
+      \ xyz=\"0 0 0\" rpy=\"0 0 1.5707963267949\" />\n      <geometry>\n        <mesh\
+      \ filename=\"file:///home/sssxy/Projects/AstrEX_worktrees/jetmax-ros2-isaac/dev/jetmax/work/models/jetmax_composite/meshes/Link9.STL\"\
+      \ scale=\"1 1 1\" />\n      </geometry>\n      <material name=\"\">\n      \
+      \  <color rgba=\"0.12 0.55 0.18 1\" />\n      </material>\n    </visual>\n \
+      \   <collision>\n      <origin xyz=\"-0.069 -0.003 0\" rpy=\"0 0 0\" />\n  \
+      \    <geometry>\n        <box size=\"0.13 0.006 0.012\" />\n      </geometry>\n\
+      \    </collision>\n    <visual>\n      <origin xyz=\"0 -0.003 0\" rpy=\"1.5707963267949\
+      \ 0 0\" />\n      <geometry>\n        <cylinder radius=\"0.008\" length=\"0.008\"\
+      \ />\n      </geometry>\n      <material name=\"\">\n        <color rgba=\"\
+      0.65 0.67 0.69 1\" />\n      </material>\n    </visual>\n  </link>\n  <joint\
+      \ name=\"forearm_parallel_follow\" type=\"revolute\">\n    <parent link=\"arm_wrist_level\"\
+      \ />\n    <child link=\"arm_forearm_parallel\" />\n    <origin xyz=\"0.034122\
+      \ 0.0241673 0.024493\" rpy=\"0 0 0\" />\n    <axis xyz=\"0 1 0\" />\n    <limit\
+      \ velocity=\"0.6\" effort=\"2.0\" lower=\"-0.12566370614359174\" upper=\"1.35\"\
+      \ />\n    <dynamics damping=\".05\" friction=\".01\" />\n    <mimic joint=\"\
+      arm_elbow\" multiplier=\"1\" offset=\"0\" />\n  </joint>\n  <link name=\"tool_rotor\"\
+      >\n    <inertial>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <mass\
+      \ value=\"0.025\" />\n      <inertia ixx=\"1.6020833333333338e-06\" iyy=\"1.6020833333333338e-06\"\
+      \ izz=\"2.6041666666666674e-06\" ixy=\"0\" ixz=\"0\" iyz=\"0\" />\n    </inertial>\n\
+      \    <visual>\n      <origin xyz=\"0 0 -0.006\" rpy=\"0 0 0\" />\n      <geometry>\n\
+      \        <cylinder radius=\".012\" length=\".012\" />\n      </geometry>\n \
+      \     <material name=\"\">\n        <color rgba=\"0.15 0.2 0.25 1\" />\n   \
+      \   </material>\n    </visual>\n  </link>\n  <joint name=\"tool_mount_fixed\"\
+      \ type=\"fixed\">\n    <parent link=\"arm_wrist_level\" />\n    <child link=\"\
+      tool_rotor\" />\n    <origin xyz=\"0.0168 0 0\" rpy=\"0 0 0\" />\n  </joint>\n\
+      \  <link name=\"gripper_mount\">\n    <inertial>\n      <origin xyz=\"0 0 0.008\"\
+      \ rpy=\"0 0 0\" />\n      <mass value=\"0.086\" />\n      <inertia ixx=\"1.218333333333333e-05\"\
+      \ iyy=\"2.7319333333333335e-05\" izz=\"2.981333333333333e-05\" ixy=\"0\" ixz=\"\
+      0\" iyz=\"0\" />\n    </inertial>\n    <visual>\n      <origin xyz=\"0 0 0.0015\"\
+      \ rpy=\"0 0 0\" />\n      <geometry>\n        <box size=\"0.052 0.032 0.003\"\
+      \ />\n      </geometry>\n      <material name=\"\">\n        <color rgba=\"\
+      0.45 0.47 0.49 1\" />\n      </material>\n    </visual>\n    <visual>\n    \
+      \  <origin xyz=\"0 0 0.01\" rpy=\"0 0 0\" />\n      <geometry>\n        <box\
+      \ size=\"0.04 0.02 0.02\" />\n      </geometry>\n      <material name=\"\">\n\
+      \        <color rgba=\"0.07 0.075 0.08 1\" />\n      </material>\n    </visual>\n\
+      \    <collision>\n      <origin xyz=\"0 0 0.009\" rpy=\"0 0 0\" />\n      <geometry>\n\
+      \        <box size=\"0.052 0.03 0.018\" />\n      </geometry>\n    </collision>\n\
+      \    <visual>\n      <origin xyz=\"-0.02875 0 0.008\" rpy=\"0 0 0\" />\n   \
+      \   <geometry>\n        <box size=\"0.0025 0.048 0.016\" />\n      </geometry>\n\
+      \      <material name=\"\">\n        <color rgba=\"0.1 0.55 0.12 1\" />\n  \
+      \    </material>\n    </visual>\n    <visual>\n      <origin xyz=\"0.02875 0\
+      \ 0.008\" rpy=\"0 0 0\" />\n      <geometry>\n        <box size=\"0.0025 0.048\
+      \ 0.016\" />\n      </geometry>\n      <material name=\"\">\n        <color\
+      \ rgba=\"0.1 0.55 0.12 1\" />\n      </material>\n    </visual>\n  </link>\n\
+      \  <joint name=\"gripper_mount_fixed\" type=\"fixed\">\n    <parent link=\"\
+      tool_rotor\" />\n    <child link=\"gripper_mount\" />\n    <origin xyz=\"0 0\
+      \ 0\" rpy=\"3.14159265358979 0 0\" />\n  </joint>\n  <link name=\"tool_tcp\"\
+      >\n    <inertial>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <mass\
+      \ value=\"0.001\" />\n      <inertia ixx=\"6.666666666666667e-10\" iyy=\"6.666666666666667e-10\"\
+      \ izz=\"6.666666666666667e-10\" ixy=\"0\" ixz=\"0\" iyz=\"0\" />\n    </inertial>\n\
+      \  </link>\n  <joint name=\"tool_tcp_fixed\" type=\"fixed\">\n    <parent link=\"\
+      gripper_mount\" />\n    <child link=\"tool_tcp\" />\n    <origin xyz=\"0 0 0.082\"\
+      \ rpy=\"0 0 0\" />\n  </joint>\n  <link name=\"gripper_left_finger\">\n    <inertial>\n\
+      \      <origin xyz=\"0 0.001 0.03\" rpy=\"0 0 0\" />\n      <mass value=\"0.025\"\
+      \ />\n      <inertia ixx=\"1.6452083333333338e-05\" iyy=\"2.22e-05\" izz=\"\
+      9.252083333333334e-06\" ixy=\"0\" ixz=\"0\" iyz=\"0\" />\n    </inertial>\n\
+      \    <visual>\n      <origin xyz=\"0 0 0\" rpy=\"0 0 0\" />\n      <geometry>\n\
+      \        <mesh filename=\"file:///home/sssxy/Projects/AstrEX_worktrees/jetmax-ros2-isaac/dev/jetmax/work/models/jetmax_composite/meshes/green_large_left_jaw.stl\"\
+      \ scale=\"1 1 1\" />\n      </geometry>\n      <material name=\"\">\n      \
+      \  <color rgba=\"0.1 0.57 0.12 1\" />\n      </material>\n    </visual>\n  \
+      \  <visual>\n      <origin xyz=\"-0.027 0 0\" rpy=\"0 1.5707963267949 0\" />\n\
+      \      <geometry>\n        <cylinder radius=\".012\" length=\".003\" />\n  \
+      \    </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"-0.027 0 0\" rpy=\"0 1.5707963267949 0\" />\n      <geometry>\n    \
+      \    <cylinder radius=\".0035\" length=\".007\" />\n      </geometry>\n    \
+      \  <material name=\"\">\n        <color rgba=\"0.65 0.67 0.69 1\" />\n     \
+      \ </material>\n    </visual>\n    <visual>\n      <origin xyz=\"-0.027 -0.0117307464184367\
+      \ -0.00852288615824086\" rpy=\"0.628318530717959 0 0\" />\n      <geometry>\n\
+      \        <box size=\"0.003 0.003 0.003\" />\n      </geometry>\n      <material\
+      \ name=\"\">\n        <color rgba=\"0.1 0.52 0.12 1\" />\n      </material>\n\
+      \    </visual>\n    <visual>\n      <origin xyz=\"-0.027 -0.0132464091358177\
+      \ -0.0058976813245991\" rpy=\"0.418879020478639 0 0\" />\n      <geometry>\n\
+      \        <box size=\"0.003 0.003 0.003\" />\n      </geometry>\n      <material\
+      \ name=\"\">\n        <color rgba=\"0.1 0.52 0.12 1\" />\n      </material>\n\
+      \    </visual>\n    <visual>\n      <origin xyz=\"-0.027 -0.0141831402106402\
+      \ -0.00301471951685751\" rpy=\"0.20943951023932 0 0\" />\n      <geometry>\n\
+      \        <box size=\"0.003 0.003 0.003\" />\n      </geometry>\n      <material\
+      \ name=\"\">\n        <color rgba=\"0.1 0.52 0.12 1\" />\n      </material>\n\
+      \    </visual>\n    <visual>\n      <origin xyz=\"-0.027 -0.0145 0\" rpy=\"\
+      -0 0 0\" />\n      <geometry>\n        <box size=\"0.003 0.003 0.003\" />\n\
+      \      </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"-0.027 -0.0141831402106402 0.00301471951685751\" rpy=\"-0.20943951023932\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.003 0.003 0.003\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"-0.027 -0.0132464091358177 0.0058976813245991\" rpy=\"-0.418879020478639\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.003 0.003 0.003\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"-0.027 -0.0117307464184367 0.00852288615824086\" rpy=\"-0.628318530717959\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.003 0.003 0.003\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"0.027 0 0\" rpy=\"0 1.5707963267949 0\" />\n      <geometry>\n     \
+      \   <cylinder radius=\".012\" length=\".003\" />\n      </geometry>\n      <material\
+      \ name=\"\">\n        <color rgba=\"0.1 0.52 0.12 1\" />\n      </material>\n\
+      \    </visual>\n    <visual>\n      <origin xyz=\"0.027 0 0\" rpy=\"0 1.5707963267949\
+      \ 0\" />\n      <geometry>\n        <cylinder radius=\".0035\" length=\".007\"\
+      \ />\n      </geometry>\n      <material name=\"\">\n        <color rgba=\"\
+      0.65 0.67 0.69 1\" />\n      </material>\n    </visual>\n    <visual>\n    \
+      \  <origin xyz=\"0.027 -0.0117307464184367 -0.00852288615824086\" rpy=\"0.628318530717959\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.003 0.003 0.003\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"0.027 -0.0132464091358177 -0.0058976813245991\" rpy=\"0.418879020478639\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.003 0.003 0.003\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"0.027 -0.0141831402106402 -0.00301471951685751\" rpy=\"0.20943951023932\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.003 0.003 0.003\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"0.027 -0.0145 0\" rpy=\"-0 0 0\" />\n      <geometry>\n        <box\
+      \ size=\"0.003 0.003 0.003\" />\n      </geometry>\n      <material name=\"\"\
+      >\n        <color rgba=\"0.1 0.52 0.12 1\" />\n      </material>\n    </visual>\n\
+      \    <visual>\n      <origin xyz=\"0.027 -0.0141831402106402 0.00301471951685751\"\
+      \ rpy=\"-0.20943951023932 0 0\" />\n      <geometry>\n        <box size=\"0.003\
+      \ 0.003 0.003\" />\n      </geometry>\n      <material name=\"\">\n        <color\
+      \ rgba=\"0.1 0.52 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n\
+      \      <origin xyz=\"0.027 -0.0132464091358177 0.0058976813245991\" rpy=\"-0.418879020478639\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.003 0.003 0.003\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"0.027 -0.0117307464184367 0.00852288615824086\" rpy=\"-0.628318530717959\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.003 0.003 0.003\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"0 -0.015 0.066\" rpy=\"0 0 0\" />\n      <geometry>\n        <box size=\"\
+      0.052 0.002 0.012\" />\n      </geometry>\n      <material name=\"\">\n    \
+      \    <color rgba=\"0.12 0.13 0.14 1\" />\n      </material>\n    </visual>\n\
+      \    <collision>\n      <origin xyz=\"0 -0.015 0.066\" rpy=\"0 0 0\" />\n  \
+      \    <geometry>\n        <box size=\"0.052 0.002 0.012\" />\n      </geometry>\n\
+      \    </collision>\n    <visual>\n      <origin xyz=\"0 0.006 0.03\" rpy=\"0\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.055 0.006 0.006\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.57\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <collision>\n      <origin\
+      \ xyz=\"-0.02875 0.0035 0.015\" rpy=\"-0.148889947609497 0 0\" />\n      <geometry>\n\
+      \        <box size=\"0.0025 0.008 0.0202237484161567\" />\n      </geometry>\n\
+      \    </collision>\n    <collision>\n      <origin xyz=\"-0.02875 0.005 0.038\"\
+      \ rpy=\"-0 0 0\" />\n      <geometry>\n        <box size=\"0.0025 0.008 0.026\"\
+      \ />\n      </geometry>\n    </collision>\n    <collision>\n      <origin xyz=\"\
+      -0.02875 -0.0035 0.0595\" rpy=\"0.785398163397448 0 0\" />\n      <geometry>\n\
+      \        <box size=\"0.0025 0.008 0.0240416305603426\" />\n      </geometry>\n\
+      \    </collision>\n    <collision>\n      <origin xyz=\"0.02875 0.0035 0.015\"\
+      \ rpy=\"-0.148889947609497 0 0\" />\n      <geometry>\n        <box size=\"\
+      0.0025 0.008 0.0202237484161567\" />\n      </geometry>\n    </collision>\n\
+      \    <collision>\n      <origin xyz=\"0.02875 0.005 0.038\" rpy=\"-0 0 0\" />\n\
+      \      <geometry>\n        <box size=\"0.0025 0.008 0.026\" />\n      </geometry>\n\
+      \    </collision>\n    <collision>\n      <origin xyz=\"0.02875 -0.0035 0.0595\"\
+      \ rpy=\"0.785398163397448 0 0\" />\n      <geometry>\n        <box size=\"0.0025\
+      \ 0.008 0.0240416305603426\" />\n      </geometry>\n    </collision>\n  </link>\n\
+      \  <joint name=\"gripper_drive\" type=\"revolute\">\n    <parent link=\"gripper_mount\"\
+      \ />\n    <child link=\"gripper_left_finger\" />\n    <origin xyz=\"0 0.016\
+      \ 0.016\" rpy=\"0 0 0\" />\n    <axis xyz=\"-1 0 0\" />\n    <limit velocity=\"\
+      0.8\" effort=\"0.6\" lower=\"0.0\" upper=\"1.0653480487288793\" />\n    <dynamics\
+      \ damping=\".05\" friction=\".01\" />\n  </joint>\n  <link name=\"gripper_right_finger\"\
+      >\n    <inertial>\n      <origin xyz=\"0 -0.001 0.03\" rpy=\"0 0 0\" />\n  \
+      \    <mass value=\"0.025\" />\n      <inertia ixx=\"1.6452083333333338e-05\"\
+      \ iyy=\"2.22e-05\" izz=\"9.252083333333334e-06\" ixy=\"0\" ixz=\"0\" iyz=\"\
+      0\" />\n    </inertial>\n    <visual>\n      <origin xyz=\"0 0 0\" rpy=\"0 0\
+      \ 0\" />\n      <geometry>\n        <mesh filename=\"file:///home/sssxy/Projects/AstrEX_worktrees/jetmax-ros2-isaac/dev/jetmax/work/models/jetmax_composite/meshes/green_large_right_jaw.stl\"\
+      \ scale=\"1 1 1\" />\n      </geometry>\n      <material name=\"\">\n      \
+      \  <color rgba=\"0.1 0.57 0.12 1\" />\n      </material>\n    </visual>\n  \
+      \  <visual>\n      <origin xyz=\"-0.027 0 0\" rpy=\"0 1.5707963267949 0\" />\n\
+      \      <geometry>\n        <cylinder radius=\".012\" length=\".003\" />\n  \
+      \    </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"-0.027 0 0\" rpy=\"0 1.5707963267949 0\" />\n      <geometry>\n    \
+      \    <cylinder radius=\".0035\" length=\".007\" />\n      </geometry>\n    \
+      \  <material name=\"\">\n        <color rgba=\"0.65 0.67 0.69 1\" />\n     \
+      \ </material>\n    </visual>\n    <visual>\n      <origin xyz=\"-0.027 0.0117307464184367\
+      \ -0.00852288615824086\" rpy=\"-0.628318530717959 0 0\" />\n      <geometry>\n\
+      \        <box size=\"0.003 0.003 0.003\" />\n      </geometry>\n      <material\
+      \ name=\"\">\n        <color rgba=\"0.1 0.52 0.12 1\" />\n      </material>\n\
+      \    </visual>\n    <visual>\n      <origin xyz=\"-0.027 0.0132464091358177\
+      \ -0.0058976813245991\" rpy=\"-0.418879020478639 0 0\" />\n      <geometry>\n\
+      \        <box size=\"0.003 0.003 0.003\" />\n      </geometry>\n      <material\
+      \ name=\"\">\n        <color rgba=\"0.1 0.52 0.12 1\" />\n      </material>\n\
+      \    </visual>\n    <visual>\n      <origin xyz=\"-0.027 0.0141831402106402\
+      \ -0.00301471951685751\" rpy=\"-0.20943951023932 0 0\" />\n      <geometry>\n\
+      \        <box size=\"0.003 0.003 0.003\" />\n      </geometry>\n      <material\
+      \ name=\"\">\n        <color rgba=\"0.1 0.52 0.12 1\" />\n      </material>\n\
+      \    </visual>\n    <visual>\n      <origin xyz=\"-0.027 0.0145 0\" rpy=\"0\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.003 0.003 0.003\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"-0.027 0.0141831402106402 0.00301471951685751\" rpy=\"0.20943951023932\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.003 0.003 0.003\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"-0.027 0.0132464091358177 0.0058976813245991\" rpy=\"0.418879020478639\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.003 0.003 0.003\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"-0.027 0.0117307464184367 0.00852288615824086\" rpy=\"0.628318530717959\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.003 0.003 0.003\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"0.027 0 0\" rpy=\"0 1.5707963267949 0\" />\n      <geometry>\n     \
+      \   <cylinder radius=\".012\" length=\".003\" />\n      </geometry>\n      <material\
+      \ name=\"\">\n        <color rgba=\"0.1 0.52 0.12 1\" />\n      </material>\n\
+      \    </visual>\n    <visual>\n      <origin xyz=\"0.027 0 0\" rpy=\"0 1.5707963267949\
+      \ 0\" />\n      <geometry>\n        <cylinder radius=\".0035\" length=\".007\"\
+      \ />\n      </geometry>\n      <material name=\"\">\n        <color rgba=\"\
+      0.65 0.67 0.69 1\" />\n      </material>\n    </visual>\n    <visual>\n    \
+      \  <origin xyz=\"0.027 0.0117307464184367 -0.00852288615824086\" rpy=\"-0.628318530717959\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.003 0.003 0.003\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"0.027 0.0132464091358177 -0.0058976813245991\" rpy=\"-0.418879020478639\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.003 0.003 0.003\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"0.027 0.0141831402106402 -0.00301471951685751\" rpy=\"-0.20943951023932\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.003 0.003 0.003\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"0.027 0.0145 0\" rpy=\"0 0 0\" />\n      <geometry>\n        <box size=\"\
+      0.003 0.003 0.003\" />\n      </geometry>\n      <material name=\"\">\n    \
+      \    <color rgba=\"0.1 0.52 0.12 1\" />\n      </material>\n    </visual>\n\
+      \    <visual>\n      <origin xyz=\"0.027 0.0141831402106402 0.00301471951685751\"\
+      \ rpy=\"0.20943951023932 0 0\" />\n      <geometry>\n        <box size=\"0.003\
+      \ 0.003 0.003\" />\n      </geometry>\n      <material name=\"\">\n        <color\
+      \ rgba=\"0.1 0.52 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n\
+      \      <origin xyz=\"0.027 0.0132464091358177 0.0058976813245991\" rpy=\"0.418879020478639\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.003 0.003 0.003\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"0.027 0.0117307464184367 0.00852288615824086\" rpy=\"0.628318530717959\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.003 0.003 0.003\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.52\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <visual>\n      <origin\
+      \ xyz=\"0 0.015 0.066\" rpy=\"0 0 0\" />\n      <geometry>\n        <box size=\"\
+      0.052 0.002 0.012\" />\n      </geometry>\n      <material name=\"\">\n    \
+      \    <color rgba=\"0.12 0.13 0.14 1\" />\n      </material>\n    </visual>\n\
+      \    <collision>\n      <origin xyz=\"0 0.015 0.066\" rpy=\"0 0 0\" />\n   \
+      \   <geometry>\n        <box size=\"0.052 0.002 0.012\" />\n      </geometry>\n\
+      \    </collision>\n    <visual>\n      <origin xyz=\"0 -0.006 0.03\" rpy=\"\
+      0 0 0\" />\n      <geometry>\n        <box size=\"0.055 0.006 0.006\" />\n \
+      \     </geometry>\n      <material name=\"\">\n        <color rgba=\"0.1 0.57\
+      \ 0.12 1\" />\n      </material>\n    </visual>\n    <collision>\n      <origin\
+      \ xyz=\"-0.02875 -0.0035 0.015\" rpy=\"0.148889947609497 0 0\" />\n      <geometry>\n\
+      \        <box size=\"0.0025 0.008 0.0202237484161567\" />\n      </geometry>\n\
+      \    </collision>\n    <collision>\n      <origin xyz=\"-0.02875 -0.005 0.038\"\
+      \ rpy=\"-0 0 0\" />\n      <geometry>\n        <box size=\"0.0025 0.008 0.026\"\
+      \ />\n      </geometry>\n    </collision>\n    <collision>\n      <origin xyz=\"\
+      -0.02875 0.0035 0.0595\" rpy=\"-0.785398163397448 0 0\" />\n      <geometry>\n\
+      \        <box size=\"0.0025 0.008 0.0240416305603426\" />\n      </geometry>\n\
+      \    </collision>\n    <collision>\n      <origin xyz=\"0.02875 -0.0035 0.015\"\
+      \ rpy=\"0.148889947609497 0 0\" />\n      <geometry>\n        <box size=\"0.0025\
+      \ 0.008 0.0202237484161567\" />\n      </geometry>\n    </collision>\n    <collision>\n\
+      \      <origin xyz=\"0.02875 -0.005 0.038\" rpy=\"-0 0 0\" />\n      <geometry>\n\
+      \        <box size=\"0.0025 0.008 0.026\" />\n      </geometry>\n    </collision>\n\
+      \    <collision>\n      <origin xyz=\"0.02875 0.0035 0.0595\" rpy=\"-0.785398163397448\
+      \ 0 0\" />\n      <geometry>\n        <box size=\"0.0025 0.008 0.0240416305603426\"\
+      \ />\n      </geometry>\n    </collision>\n  </link>\n  <joint name=\"gripper_opposite\"\
+      \ type=\"revolute\">\n    <parent link=\"gripper_mount\" />\n    <child link=\"\
+      gripper_right_finger\" />\n    <origin xyz=\"0 -0.016 0.016\" rpy=\"0 0 0\"\
+      \ />\n    <axis xyz=\"-1 0 0\" />\n    <limit velocity=\"0.8\" effort=\"0.6\"\
+      \ lower=\"-1.0653480487288793\" upper=\"0\" />\n    <dynamics damping=\".05\"\
+      \ friction=\".01\" />\n    <mimic joint=\"gripper_drive\" multiplier=\"-1\"\
+      \ offset=\"0\" />\n  </joint>\n  <ros2_control name=\"JetMaxIsaacTopicSystem\"\
+      \ type=\"system\">\n    <hardware>\n      <plugin>joint_state_topic_hardware_interface/JointStateTopicSystem</plugin>\n\
+      \      <param name=\"joint_commands_topic\">/jetmax_sim/joint_command_raw</param>\n\
+      \      <param name=\"joint_states_topic\">/jetmax_sim/joint_states_raw</param>\n\
+      \      <param name=\"trigger_joint_command_threshold\">-1</param>\n      <param\
+      \ name=\"sum_wrapped_joint_states\">false</param>\n    </hardware>\n    <joint\
+      \ name=\"arm_base\">\n      <command_interface name=\"position\" />\n      <state_interface\
+      \ name=\"position\" />\n      <state_interface name=\"velocity\" />\n    </joint>\n\
+      \    <joint name=\"arm_shoulder\">\n      <command_interface name=\"position\"\
+      \ />\n      <state_interface name=\"position\" />\n      <state_interface name=\"\
+      velocity\" />\n    </joint>\n    <joint name=\"arm_elbow\">\n      <command_interface\
+      \ name=\"position\" />\n      <state_interface name=\"position\" />\n      <state_interface\
+      \ name=\"velocity\" />\n    </joint>\n    <joint name=\"gripper_drive\">\n \
+      \     <command_interface name=\"position\" />\n      <state_interface name=\"\
+      position\" />\n      <state_interface name=\"velocity\" />\n    </joint>\n \
+      \ </ros2_control>\n</robot>\n"
+    robot_description_semantic: "<robot name=\"jetmax_mecanum_lab\">\n  <group name=\"\
+      jetmax_arm\">\n    <joint name=\"arm_base\" />\n    <joint name=\"arm_shoulder\"\
+      \ />\n    <joint name=\"arm_elbow\" />\n    <joint name=\"shoulder_level\" />\n\
+      \    <joint name=\"forearm_level\" />\n    <joint name=\"upper_rear_follow\"\
+      \ />\n    <joint name=\"elbow_crank_follow\" />\n    <joint name=\"crank_level\"\
+      \ />\n    <joint name=\"transfer_bar_follow\" />\n    <joint name=\"forearm_parallel_follow\"\
+      \ />\n  </group>\n  <group name=\"gripper\">\n    <joint name=\"gripper_drive\"\
+      \ />\n    <joint name=\"gripper_opposite\" />\n  </group>\n  <virtual_joint\
+      \ name=\"stationary_base\" type=\"fixed\" parent_frame=\"world\" child_link=\"\
+      base_link\" />\n  <disable_collisions link1=\"base_link\" link2=\"wheel_fl_link\"\
+      \ reason=\"Adjacent\" />\n  <passive_joint name=\"wheel_fl\" />\n  <disable_collisions\
+      \ link1=\"base_link\" link2=\"wheel_fr_link\" reason=\"Adjacent\" />\n  <passive_joint\
+      \ name=\"wheel_fr\" />\n  <disable_collisions link1=\"base_link\" link2=\"wheel_rl_link\"\
+      \ reason=\"Adjacent\" />\n  <passive_joint name=\"wheel_rl\" />\n  <disable_collisions\
+      \ link1=\"base_link\" link2=\"wheel_rr_link\" reason=\"Adjacent\" />\n  <passive_joint\
+      \ name=\"wheel_rr\" />\n  <disable_collisions link1=\"base_link\" link2=\"arm_mount\"\
+      \ reason=\"Adjacent\" />\n  <disable_collisions link1=\"arm_mount\" link2=\"\
+      arm_rotor\" reason=\"Adjacent\" />\n  <disable_collisions link1=\"arm_rotor\"\
+      \ link2=\"arm_upper\" reason=\"Adjacent\" />\n  <disable_collisions link1=\"\
+      arm_upper\" link2=\"arm_elbow_frame\" reason=\"Adjacent\" />\n  <passive_joint\
+      \ name=\"shoulder_level\" />\n  <disable_collisions link1=\"arm_elbow_frame\"\
+      \ link2=\"arm_forearm\" reason=\"Adjacent\" />\n  <disable_collisions link1=\"\
+      arm_forearm\" link2=\"arm_wrist_level\" reason=\"Adjacent\" />\n  <passive_joint\
+      \ name=\"forearm_level\" />\n  <disable_collisions link1=\"arm_rotor\" link2=\"\
+      arm_upper_rear\" reason=\"Adjacent\" />\n  <passive_joint name=\"upper_rear_follow\"\
+      \ />\n  <disable_collisions link1=\"arm_rotor\" link2=\"arm_elbow_crank\" reason=\"\
+      Adjacent\" />\n  <passive_joint name=\"elbow_crank_follow\" />\n  <disable_collisions\
+      \ link1=\"arm_elbow_crank\" link2=\"arm_crank_level_frame\" reason=\"Adjacent\"\
+      \ />\n  <passive_joint name=\"crank_level\" />\n  <disable_collisions link1=\"\
+      arm_crank_level_frame\" link2=\"arm_transfer_bar\" reason=\"Adjacent\" />\n\
+      \  <passive_joint name=\"transfer_bar_follow\" />\n  <disable_collisions link1=\"\
+      arm_wrist_level\" link2=\"arm_forearm_parallel\" reason=\"Adjacent\" />\n  <passive_joint\
+      \ name=\"forearm_parallel_follow\" />\n  <disable_collisions link1=\"arm_wrist_level\"\
+      \ link2=\"tool_rotor\" reason=\"Adjacent\" />\n  <disable_collisions link1=\"\
+      tool_rotor\" link2=\"gripper_mount\" reason=\"Adjacent\" />\n  <disable_collisions\
+      \ link1=\"gripper_mount\" link2=\"tool_tcp\" reason=\"Adjacent\" />\n  <disable_collisions\
+      \ link1=\"gripper_mount\" link2=\"gripper_left_finger\" reason=\"Adjacent\"\
+      \ />\n  <disable_collisions link1=\"gripper_mount\" link2=\"gripper_right_finger\"\
+      \ reason=\"Adjacent\" />\n  <passive_joint name=\"gripper_opposite\" />\n  <disable_collisions\
+      \ link1=\"base_link\" link2=\"arm_mount\" reason=\"StructuralOverlap\" />\n\
+      \  <disable_collisions link1=\"arm_mount\" link2=\"arm_rotor\" reason=\"StructuralOverlap\"\
+      \ />\n  <disable_collisions link1=\"arm_rotor\" link2=\"arm_upper\" reason=\"\
+      StructuralOverlap\" />\n  <disable_collisions link1=\"arm_upper\" link2=\"arm_forearm\"\
+      \ reason=\"StructuralOverlap\" />\n  <disable_collisions link1=\"arm_forearm\"\
+      \ link2=\"arm_wrist_level\" reason=\"StructuralOverlap\" />\n  <disable_collisions\
+      \ link1=\"arm_wrist_level\" link2=\"gripper_mount\" reason=\"StructuralOverlap\"\
+      \ />\n  <disable_collisions link1=\"arm_forearm\" link2=\"gripper_mount\" reason=\"\
+      StructuralOverlap\" />\n  <disable_collisions link1=\"arm_elbow_crank\" link2=\"\
+      arm_transfer_bar\" reason=\"StructuralOverlap\" />\n  <disable_collisions link1=\"\
+      arm_rotor\" link2=\"arm_transfer_bar\" reason=\"StructuralOverlap\" />\n  <disable_collisions\
+      \ link1=\"arm_elbow_frame\" link2=\"arm_upper_rear\" reason=\"StructuralOverlap\"\
+      \ />\n  <disable_collisions link1=\"arm_elbow_frame\" link2=\"arm_forearm_parallel\"\
+      \ reason=\"StructuralOverlap\" />\n</robot>\n"
+    robot_description_planning:
+      joint_limits:
+        arm_base:
+          has_velocity_limits: true
+          max_velocity: 0.6
+          has_acceleration_limits: true
+          max_acceleration: 1.2
+        arm_shoulder:
+          has_velocity_limits: true
+          max_velocity: 0.5
+          has_acceleration_limits: true
+          max_acceleration: 1.2
+        arm_elbow:
+          has_velocity_limits: true
+          max_velocity: 0.6
+          has_acceleration_limits: true
+          max_acceleration: 1.2
+        gripper_drive:
+          has_velocity_limits: true
+          max_velocity: 0.8
+          has_acceleration_limits: true
+          max_acceleration: 1.2
+    planning_pipelines:
+    - ompl
+    default_planning_pipeline: ompl
+    ompl:
+      planning_plugins:
+      - ompl_interface/OMPLPlanner
+      request_adapters:
+      - default_planning_request_adapters/ResolveConstraintFrames
+      - default_planning_request_adapters/ValidateWorkspaceBounds
+      - default_planning_request_adapters/CheckStartStateBounds
+      - default_planning_request_adapters/CheckStartStateCollision
+      response_adapters:
+      - default_planning_response_adapters/AddTimeOptimalParameterization
+      - default_planning_response_adapters/ValidateSolution
+      planner_configs:
+        RRTConnectkConfigDefault:
+          type: geometric::RRTConnect
+          range: 0.0
+      jetmax_arm:
+        planner_configs:
+        - RRTConnectkConfigDefault
+        longest_valid_segment_fraction: 0.005
+    allow_trajectory_execution: false
+    use_sim_time: true
+    publish_robot_description_semantic: true
+    planning_scene_monitor_options:
+      name: planning_scene_monitor
+      robot_description: robot_description
+      joint_state_topic: /jetmax_sim/joint_states_raw
+      attached_collision_object_topic: /jetmax_sim/attached_collision_object
+      publish_planning_scene_topic: /jetmax_sim/publish_planning_scene
+      monitored_planning_scene_topic: /jetmax_sim/monitored_planning_scene
+      wait_for_initial_state_timeout: 10.0

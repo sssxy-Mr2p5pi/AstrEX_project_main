@@ -1,0 +1,69 @@
+{
+  "base": {
+    "estimation": "factory_rgb_optics_and_estimated_sim_mount",
+    "source": "/home/sssxy/Projects/JetMax_Control_Worktree/experiments/runs/20261201T132531Z-gemini305-can/rgbd/frame-001/capture.json",
+    "source_sha256": "44a5af8f27a1dfacb702b47bd5c9ca9fecec9e93d9db095f00627d366d213d80",
+    "intrinsics": {
+      "width": 640,
+      "height": 480,
+      "fx": 371.60467529296875,
+      "fy": 371.37493896484375,
+      "cx": 319.46453857421875,
+      "cy": 240.08157348632812,
+      "model": "BROWN_CONRADY_K6",
+      "coeff": [
+        -1.053784966468811,
+        0.3795495629310608,
+        -0.00010031362762674689,
+        -0.000033632779377512634,
+        -0.0059028808027505875,
+        -1.0353248119354248,
+        0.3533872067928314,
+        0.004206528887152672
+      ]
+    },
+    "mount": {
+      "position_m": [
+        0.025,
+        -0.042,
+        0.046
+      ],
+      "forward_local": [
+        0.8516507396391465,
+        0.30997551921944466,
+        -0.42261826174069944
+      ],
+      "horizontal_fov_deg": 86,
+      "horizontal_aperture": 0.7460120689101295
+    }
+  },
+  "wrist": {
+    "estimation": "simulated_mount_and_nominal_lens",
+    "width": 320,
+    "height": 240,
+    "hfov_deg": 80,
+    "distortion": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "mount": {
+      "position_m": [
+        0.065,
+        0,
+        -0.025
+      ],
+      "forward_local": [
+        -0.28029317139833876,
+        0,
+        0.959914443097645
+      ],
+      "horizontal_fov_deg": 80,
+      "horizontal_aperture": 1.0425802982729646
+    },
+    "real_pad_measurement": null,
+    "real_view_review": "Archived wide camera did not resolve the two pads; simulation estimate accepted."
+  }
+}

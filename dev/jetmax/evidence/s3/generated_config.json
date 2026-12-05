@@ -1,0 +1,12 @@
+{
+  "status": "GENERATED_NOT_PHYSICAL_VALIDATION",
+  "physics_assumptions_sha256": "76d201797906e4f1af1da42b3e00457b9dd6fdf47f12c82462c2b19e6ede1d51",
+  "profile_sha256": "8f1e469e32f33ad8a068f03021e1c4b4e090540a744b1c99769114bc204b91cb",
+  "source_urdf_sha256": "2da1f78442d1b9d0e9678afdf166ada60a20de5d7588ab9afd89739fa1e83d79",
+  "generated": {
+    "ros_robot.urdf": "095c3be34c144cf40770d2c1f27cd497292e5b7cf5dc5f95171309644bcf2f18",
+    "ros_robot.srdf": "4a4c46e8cea89c982d68133ea67acb157a38e03f75f932655db84446f862a3db",
+    "controllers.yaml": "73528b63564c7096d97f16be8de39b13c49c1b958aeeaa7378349e7f8679cf29",
+    "ros_moveit.yaml": "2ef6bc6ef3de5845e5d8408b393a6e6714b70befc41dae7eb3518b43c010a1ae"
+  }
+}

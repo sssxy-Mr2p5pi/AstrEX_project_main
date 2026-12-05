@@ -1,0 +1,425 @@
+{
+  "model_revision": "green-large-v2-fixed-wrist",
+  "model_name": "jetmax_mecanum_lab",
+  "model_status": "APPROXIMATE_STATIC_GENERATED_NOT_SIMULATION_VALIDATED",
+  "arm_joint_names": [
+    "arm_base",
+    "arm_shoulder",
+    "arm_elbow"
+  ],
+  "gripper_joint_names": [
+    "gripper_drive"
+  ],
+  "joint_limits": {
+    "arm_base": {
+      "lower": -2.0943951023931953,
+      "upper": 2.0943951023931953,
+      "velocity": 0.6,
+      "acceleration": 1.2,
+      "effort": 3.0
+    },
+    "arm_shoulder": {
+      "lower": -0.8377580409572782,
+      "upper": 1.2,
+      "velocity": 0.5,
+      "acceleration": 1.2,
+      "effort": 3.0
+    },
+    "arm_elbow": {
+      "lower": -0.12566370614359174,
+      "upper": 1.35,
+      "velocity": 0.6,
+      "acceleration": 1.2,
+      "effort": 2.0
+    },
+    "gripper_drive": {
+      "lower": 0.0,
+      "upper": 1.0653480487288793,
+      "velocity": 0.8,
+      "acceleration": 1.2,
+      "effort": 0.6
+    }
+  },
+  "gripper_touch_links": [
+    "gripper_left_finger",
+    "gripper_right_finger"
+  ],
+  "allowed_support_contacts": [
+    [
+      "red_cube",
+      "table"
+    ],
+    [
+      "red_cube",
+      "place_region"
+    ]
+  ],
+  "group_name": "jetmax_arm",
+  "base_frame": "base_link",
+  "tcp_frame": "tool_tcp",
+  "arm_action": "/jetmax_sim/arm_controller/follow_joint_trajectory",
+  "gripper_action": "/jetmax_sim/gripper_controller/gripper_cmd",
+  "moveit_namespace": "/jetmax_sim",
+  "velocity_scale": 0.15,
+  "acceleration_scale": 0.15,
+  "state_age": 0.2,
+  "lease_seconds": 0.5,
+  "stop_window": 0.5,
+  "stop_velocity": 0.02,
+  "planner_budget": 2.0,
+  "start_tolerance": 0.02,
+  "gripper_velocity": 0.4,
+  "initial_joint_positions": {
+    "arm_base": 0.0,
+    "arm_shoulder": 0.0,
+    "arm_elbow": 0.0,
+    "gripper_drive": 0.37075196029785273,
+    "wheel_fl": 0.0,
+    "wheel_fr": 0.0,
+    "wheel_rl": 0.0,
+    "wheel_rr": 0.0,
+    "shoulder_level": 0.0,
+    "forearm_level": 0.0,
+    "upper_rear_follow": 0.0,
+    "elbow_crank_follow": 0.0,
+    "crank_level": 0.0,
+    "transfer_bar_follow": 0.0,
+    "forearm_parallel_follow": 0.0,
+    "gripper_opposite": -0.37075196029785273
+  },
+  "mimic_joints": {
+    "shoulder_level": {
+      "joint": "arm_shoulder",
+      "multiplier": -1.0,
+      "offset": 0.0
+    },
+    "forearm_level": {
+      "joint": "arm_elbow",
+      "multiplier": -1.0,
+      "offset": 0.0
+    },
+    "upper_rear_follow": {
+      "joint": "arm_shoulder",
+      "multiplier": 1.0,
+      "offset": 0.0
+    },
+    "elbow_crank_follow": {
+      "joint": "arm_elbow",
+      "multiplier": 1.0,
+      "offset": 0.0
+    },
+    "crank_level": {
+      "joint": "arm_elbow",
+      "multiplier": -1.0,
+      "offset": 0.0
+    },
+    "transfer_bar_follow": {
+      "joint": "arm_shoulder",
+      "multiplier": 1.0,
+      "offset": 0.0
+    },
+    "forearm_parallel_follow": {
+      "joint": "arm_elbow",
+      "multiplier": 1.0,
+      "offset": 0.0
+    },
+    "gripper_opposite": {
+      "joint": "gripper_drive",
+      "multiplier": -1.0,
+      "offset": 0.0
+    }
+  },
+  "initial_base_pose": {
+    "position_m": [
+      0.0,
+      0.0,
+      0.005
+    ],
+    "quaternion_wxyz": [
+      1.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "initial_tool_tcp_world_m": [
+    0.16294,
+    0.0,
+    0.2858
+  ],
+  "initial_gripper_width_m": 0.05,
+  "base": {
+    "model": "ideal_holonomic",
+    "wheel_diameter_m": 0.0965,
+    "wheelbase_m": 0.206,
+    "track_m": 0.194,
+    "wheel_order": [
+      "wheel_fl",
+      "wheel_fr",
+      "wheel_rl",
+      "wheel_rr"
+    ],
+    "max_linear_velocity": 0.1,
+    "max_angular_velocity": 0.4,
+    "root_is_unfixed": true,
+    "urdf_root_strategy": "unfixed root link; no world joint",
+    "initial_isaac_import_fix_base": true,
+    "runtime_base_strategy": "coordinator-owned ideal_holonomic fixed-base parent motion",
+    "physics_contact_traction_validated": false
+  },
+  "arm_geometry": {
+    "base_height": 0.0844,
+    "shoulder_radius": 0.00814,
+    "upper_arm": 0.1284,
+    "forearm": 0.138,
+    "tcp_radial": 0.0168,
+    "tcp_down": 0.082
+  },
+  "arm_mount": {
+    "parent": "base_link",
+    "child": "arm_mount",
+    "xyz_m": [
+      0.0,
+      0.0,
+      0.15
+    ],
+    "rpy_rad": [
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "arm_legacy_mapping": {
+    "alpha1_deg": "degrees(arm_base)+120",
+    "alpha2_deg": "degrees(arm_shoulder)+90",
+    "alpha3_deg": "degrees(arm_elbow)",
+    "source_gazebo_visual_yaw_rad": 1.5707963267948966
+  },
+  "gripper_geometry": {
+    "type": "geared_large",
+    "pivot_half_span": 0.016,
+    "contact_inward": 0.016,
+    "contact_down": 0.066,
+    "pivot_depth": 0.016,
+    "pad_center_inward": 0.015,
+    "max_width": 0.132,
+    "tcp_down": 0.082
+  },
+  "gripper_geometry_metadata": {
+    "product": "Hiwonder green robot gripper SKU21070099",
+    "source_url": "https://www.hiwonder.com/products/green-robot-gripper",
+    "source_record": "dev/jetmax/evidence/s2/green_gripper_sources.json",
+    "model_kind": "original procedural dimensional proxy; no original CAD found",
+    "topology": "two rigid counterrotating geared jaws; one active joint and opposite 1:1 mimic",
+    "official_dimensions_m": {
+      "closed_height": 0.088,
+      "closed_width": 0.057,
+      "depth": 0.06,
+      "pivot_separation": 0.032,
+      "maximum_opening": 0.132
+    },
+    "official_mass_kg_including_servo": 0.136,
+    "inferred_parameters": [
+      "contact_inward",
+      "contact_down",
+      "pivot_depth",
+      "pad_center_inward",
+      "tcp_down",
+      "jaw contour",
+      "pad dimensions"
+    ],
+    "jaw_outline_yz_m": [
+      [
+        0,
+        -0.012
+      ],
+      [
+        0.01,
+        -0.01
+      ],
+      [
+        0.0125,
+        0.002
+      ],
+      [
+        0.009,
+        0.015
+      ],
+      [
+        0.0125,
+        0.024
+      ],
+      [
+        0.0125,
+        0.052
+      ],
+      [
+        -0.003,
+        0.071
+      ],
+      [
+        -0.014,
+        0.072
+      ],
+      [
+        -0.016,
+        0.069
+      ],
+      [
+        -0.016,
+        0.064
+      ],
+      [
+        -0.002,
+        0.05
+      ],
+      [
+        -0.002,
+        0.026
+      ],
+      [
+        -0.01,
+        0.018
+      ],
+      [
+        -0.01,
+        0.004
+      ]
+    ],
+    "jaw_plate_thickness_m": 0.0025,
+    "drive_min_rad": 0.0,
+    "drive_max_rad": 1.0653480487288793,
+    "width_formula": "2*(pivot_half_span-contact_inward*cos(q)+contact_down*sin(q))",
+    "opening_convention": "separation of inner-face midpoint references, not the minimum distance of rotated pad corners",
+    "contact_reference_depth_formula_m": "pivot_depth+contact_inward*sin(q)+contact_down*cos(q)",
+    "pad_center_depth_formula_m": "pivot_depth+pad_center_inward*sin(q)+contact_down*cos(q)",
+    "pad_size_m": [
+      0.052,
+      0.002,
+      0.012
+    ],
+    "nominal_tcp_depth_m": 0.082,
+    "contact_friction_assumption": 1.0,
+    "hardware_calibrated": false
+  },
+  "computational_frame_inertias": {
+    "arm_crank_level_frame": {
+      "mass_kg": 0.001,
+      "box_size_m": [
+        0.002,
+        0.002,
+        0.002
+      ]
+    },
+    "tool_tcp": {
+      "mass_kg": 0.001,
+      "box_size_m": [
+        0.002,
+        0.002,
+        0.002
+      ]
+    }
+  },
+  "arm_passive_source_mapping": {
+    "Link4": {
+      "target": "arm_elbow_frame",
+      "absolute_angle": "0"
+    },
+    "Link5": {
+      "target": "arm_upper_rear",
+      "absolute_angle": "arm_shoulder"
+    },
+    "Link6": {
+      "target": "arm_elbow_crank",
+      "absolute_angle": "arm_elbow"
+    },
+    "Link7": {
+      "target": "arm_transfer_bar",
+      "absolute_angle": "arm_shoulder",
+      "relative_angle": "arm_shoulder-arm_elbow, split across crank_level and transfer_bar_follow"
+    },
+    "Link9": {
+      "target": "arm_forearm_parallel",
+      "absolute_angle": "arm_elbow"
+    }
+  },
+  "structural_collision_exclusions": [
+    [
+      "base_link",
+      "arm_mount"
+    ],
+    [
+      "arm_mount",
+      "arm_rotor"
+    ],
+    [
+      "arm_rotor",
+      "arm_upper"
+    ],
+    [
+      "arm_upper",
+      "arm_forearm"
+    ],
+    [
+      "arm_forearm",
+      "arm_wrist_level"
+    ],
+    [
+      "arm_wrist_level",
+      "gripper_mount"
+    ],
+    [
+      "arm_forearm",
+      "gripper_mount"
+    ],
+    [
+      "arm_elbow_crank",
+      "arm_transfer_bar"
+    ],
+    [
+      "arm_rotor",
+      "arm_transfer_bar"
+    ],
+    [
+      "arm_elbow_frame",
+      "arm_upper_rear"
+    ]
+  ],
+  "collision_policy": {
+    "self_collision_enabled": true,
+    "arm": "source mesh visuals with per-bar slender box collision proxies; joint shafts overlap only at structural connections",
+    "gripper": "palm box, thin front/rear jaw rails and full-depth contact pads; no visual mesh hull or fake attachment",
+    "exclusions_scope": "adjacent links and the listed specific structural pairs only",
+    "nonadjacent_restored_bar_reasons": {
+      "arm_rotor:arm_transfer_bar": "rotor cylinder proxy encloses the elbow-crank and lower transfer-bar pivot",
+      "arm_elbow_frame:arm_upper_rear": "rear upper bar meets the source Link4 elbow rocker pivot",
+      "arm_elbow_crank:arm_transfer_bar": "two physical bars meet across a computational level frame"
+    }
+  },
+  "assumptions": [
+    "All arm/base masses, box inertias, drive efforts and friction are provisional simulation values, not hardware measurements.",
+    "JetAuto base visual is scaled x=.91,y=.70,z=.93; wheel radius changed .049 to .04825 m and wheel joints changed fixed to continuous.",
+    "Ideal holonomic base does not model roller contact, slip or traction.",
+    "JetMax source Link1-7 and Link9 meshes restore passive rods and joint supports. Black servo housings and silver pivot cylinders are inferred visual details.",
+    "JetMax pedestal is a cylinder; the source electronics tray is omitted from this camera-free mobile assembly.",
+    "Absolute upper/forearm angles use exact 1:1 mimic transforms. The two-input Link7 relative angle is represented by a level-frame cascade, without another independent DOF.",
+    "JetMax CAD shoulder z=.085865, radial=.0081353 and upper=.12845 are normalized to SDK .0844,.00814,.1284 m; tiny CAD roll offsets are removed; physical bar lateral offsets are retained.",
+    "Suction visual and vacuum plugin are absent. Upstream commented collision references missing Link8.STL; an inferred rigid wrist bracket connects the forearm and Link9 pivots and replaces its support geometry.",
+    "Green large gripper uses official 88x57x60 mm envelope, 32 mm pivot spacing and 132 mm maximum opening; jaw contact offsets and contour are inferred, not original CAD or measured calibration.",
+    "Green jaws rotate and their pads tilt; no parallel-finger leveling is claimed. Opening is inner-face reference-point separation; corner clearance can be smaller.",
+    "Gripper TCP is fixed at .082 m nominal closed contact depth; actual pad center and contact reference depths vary with opening.",
+    "Official gripper total 136 g including servo is provisionally distributed as palm 86 g and jaws 25 g each; hardware drive capacity is unverified.",
+    "Empty computational frames arm_crank_level_frame and tool_tcp each have simulation-only mass 1 g and 2 mm box inertia to avoid importer fallback mass/inertia.",
+    "Camera, lidar, microphone, screen and unused JetAuto arm are absent.",
+    "No physical grasp, torque capability, trajectory clearance or revised Isaac import result is established by static model generation."
+  ],
+  "license_observations": {
+    "jetmax_description": "package.xml license=TODO; no repository root license found at pinned commit",
+    "jetauto_description": "package.xml license=BSD; no repository root license found at pinned commit",
+    "green_gripper": "Official product photographs are reference material; no original CAD or CAD redistribution license found. New proxy meshes are generated by local code."
+  },
+  "fixed_gripper_installation": {
+    "yaw_rad": 0.0,
+    "source": "simulated zero-position rigid mount"
+  }
+}
