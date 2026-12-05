@@ -54,3 +54,25 @@ def test_no_timestamp_refresh_or_duplicate_publish(conditions,expected):
     else:
         with pytest.raises(GraspRejected):call()
     assert len(reads)==expected
+
+
+@pytest.mark.parametrize("labels, reason", [
+    (["office_cup"], "requested_class_not_confirmed"),
+    ([], "requested_class_not_confirmed"),
+    (["office_cup", "small_carton"], "detected"),
+    (["small_carton", "small_carton"], "ambiguous_detections"),
+])
+def test_first_simulation_acquisition_checks_requested_class(labels, reason):
+    frame = dict(packet(), requested_label="small_carton", _target_cache={})
+    candidates = [{**mask(x), "label": label} for x, label in zip([7, 27], labels)]
+    detector = SimpleNamespace(last={}, candidates=lambda rgb, label: candidates)
+    node = SimpleNamespace(strategy={"target_class": "carton"}, task={"shape": "box"},
+                           detector=detector, evidence={}, object=None,
+                           fixtures=[dict(id="table", position=[0, 0, .23], dimensions=[.3, .3, .1])])
+    selected, diagnostic = VisualGrasp.selected_target(node, frame)
+    assert diagnostic["observed_labels"] == sorted(set(labels))
+    assert diagnostic["reason"] == reason
+    if reason == "detected":
+        assert selected["label"] == "small_carton"
+    else:
+        assert selected is None
