@@ -59,6 +59,8 @@ def start(engine, scene_id, text=None, cancel=False, restart_check=False):
                JETMAX_SIM_DDS_PROFILE=str(HERE / "config/localhost-dds.xml"),
                FASTDDS_DEFAULT_PROFILES_FILE=str(HERE / "config/localhost-dds.xml"),
                FASTRTPS_DEFAULT_PROFILES_FILE=str(HERE / "config/localhost-dds.xml"))
+    if (HERE / ".cache/ros-deps").is_dir():
+        env.setdefault("JETMAX_ROS_DEPS", str(HERE / ".cache/ros-deps"))
     env.setdefault("JETMAX_MUJOCO_PYTHON", str(HERE / ".cache/mujoco/bin/python"))
     env.setdefault("JETMAX_YOLO_RUNTIME_PATH", str(HERE / ".cache/yolo"))
     env.setdefault("JETMAX_YOLO_PYTHON", str(Path.home() / "miniconda3/envs/isaaclab232_test/bin/python"))

@@ -19,5 +19,12 @@ PYTHONPATH="${usd[0]}" LD_LIBRARY_PATH="${usd[0]}/bin:$kit:$kit/kernel/plugins" 
 "$cache/mujoco/bin/python" -m pip install 'mujoco==3.8.0'
 "$sim_python" -m pip install --no-deps --target "$cache/yolo" 'ultralytics==8.3.228' \
     'ultralytics-thop==2.2.5' 'polars==1.44.2' 'polars-runtime-32==1.44.2'
+# Jazzy loads this ros2_control plugin by name from the ament index.
+plugin=ros-jazzy-joint-state-topic-hardware-interface
+if [[ ! -d /opt/ros/jazzy/share/joint_state_topic_hardware_interface && -z ${JETMAX_ROS_DEPS:-} ]]; then
+    mkdir -p "$cache/debs" "$cache/ros-deps"
+    (cd "$cache/debs" && apt-get download "$plugin")
+    archive="$(ls -t "$cache/debs/${plugin}_"*.deb | head -1)"
+    dpkg-deb --extract "$archive" "$cache/ros-deps"
+fi
 bash "$sim_dir/build.sh"
-

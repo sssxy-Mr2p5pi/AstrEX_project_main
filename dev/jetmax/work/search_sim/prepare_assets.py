@@ -116,4 +116,3 @@ if __name__ == "__main__":
     parser.add_argument("--cache", type=Path, help="Optional directory of files named by SHA-256")
     args = parser.parse_args()
     install(args.archive, args.cache)
-

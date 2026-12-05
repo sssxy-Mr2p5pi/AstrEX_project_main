@@ -62,8 +62,8 @@ class Plugin:
                     if result and result.command_id == cid and result.engine_session == session:
                         details = json.loads(result.evidence_json)
                         outcome = result.outcome
-                        if result.stopped:
-                            proof = StopEvidence(cid, True, "simulation_gateway", details["evidence_refs"][0])
+                        if result.stopped and details.get("ros_goal_id") == ref.goal_id:
+                            proof = StopEvidence(cid, True, "simulation_gateway", ref.goal_id)
                             status = {"canceled": "canceled", "aborted": "failed",
                                       "succeeded": "succeeded"}.get(snap["state"], "unknown")
                             if status == "succeeded" and outcome != "GRASP_PASS":

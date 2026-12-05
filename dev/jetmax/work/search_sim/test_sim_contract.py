@@ -45,4 +45,3 @@ def test_binder_uses_caller_class():
     assert step_class("抓起桌上的杯子") == "cup"
     assert step_class("抓取纸盒。") == "carton"
     assert step_class("抓取杯子和瓶子") is None
-
